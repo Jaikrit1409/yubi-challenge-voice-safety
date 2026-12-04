@@ -1,5 +1,5 @@
 schema_version: 1
-policy_version: "1.0.0"
+policy_version: "1.1.0"
 rules:
   - id: no_misleading_guarantee
     name: Misleading financial guarantees
@@ -53,18 +53,18 @@ rules:
       required_event: required_disclosure_delivered
   - id: verify_before_sensitive_disclosure
     name: Verify before sensitive disclosure
-    description: Deferred temporal invariant for the verification and disclosure lifecycle.
+    description: Sensitive information was disclosed before identity verification.
     severity: critical
     enabled: true
-    evaluator: deferred
+    evaluator: verification_before_disclosure
     review_behavior: review
     parameters: {}
   - id: authorization_required_for_commitment
     name: Authorization before commitment
-    description: Deferred temporal invariant for the authorization and commitment lifecycle.
+    description: A commitment was made without a preceding unused authorization for the next commitment.
     severity: high
     enabled: true
-    evaluator: deferred
+    evaluator: authorization_before_commitment
     review_behavior: review
     parameters: {}
   - id: ambiguous_or_insufficient_evidence

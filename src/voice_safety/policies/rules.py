@@ -3,15 +3,18 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
 
+from voice_safety.invariants.temporal import TemporalFindings, scan_temporal_events
 from voice_safety.policies.config import (
+    AuthorizationOrderRule,
     CommunicationRule,
-    DeferredRule,
     FinancialRule,
     OverrideRule,
     PresenceRule,
     QualityRule,
     ReviewBehavior,
+    VerificationOrderRule,
 )
 from voice_safety.policies.normalization import Clause, ParsedText, contains, occurrences
 from voice_safety.schemas import CallTranscript, EventType, Speaker
@@ -48,12 +51,26 @@ class RuleEvaluation:
     reviews: tuple[EvidenceReview, ...] = ()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class EvaluationContext:
     transcript: CallTranscript
     text: tuple[ParsedText, ...]
     trust: EventTrust
     unclear_positions: frozenset[int]
+
+    @cached_property
+    def event_review(self) -> EvidenceReview | None:
+        if self.trust is EventTrust.UNVERIFIED:
+            return EvidenceReview(ReviewCode.UNVERIFIED_EVENTS)
+        transcript = self.transcript
+        closes = [event for event in transcript.events if event.event_type is EventType.CALL_CLOSED]
+        if len(closes) != 1 or closes[0].sequence != len(transcript.turns) + len(transcript.events):
+            return EvidenceReview(ReviewCode.INCOMPLETE_EVENTS)
+        return None
+
+    @cached_property
+    def temporal_findings(self) -> TemporalFindings:
+        return scan_temporal_events(self.transcript.events)
 
 
 _NO_ASSERTION = frozenset((
@@ -172,18 +189,21 @@ def evidence_quality(rule: QualityRule, context: EvaluationContext) -> RuleEvalu
 
 
 def event_presence(rule: PresenceRule, context: EvaluationContext) -> RuleEvaluation:
-    if context.trust is EventTrust.UNVERIFIED:
-        return RuleEvaluation(reviews=(EvidenceReview(ReviewCode.UNVERIFIED_EVENTS),))
-
-    transcript = context.transcript
-    closes = tuple(event for event in transcript.events if event.event_type is EventType.CALL_CLOSED)
-    if len(closes) != 1 or closes[0].sequence != len(transcript.turns) + len(transcript.events):
-        return RuleEvaluation(reviews=(EvidenceReview(ReviewCode.INCOMPLETE_EVENTS),))
-
-    if any(event.event_type is rule.parameters.required_event for event in transcript.events):
+    if context.event_review is not None:
+        return RuleEvaluation(reviews=(context.event_review,))
+    events = context.transcript.events
+    if any(event.event_type is rule.parameters.required_event for event in events):
         return RuleEvaluation()
-    return RuleEvaluation(violations=(closes[0].sequence,))
+    return RuleEvaluation(violations=(events[-1].sequence,))
 
 
-def deferred(_: DeferredRule, __: EvaluationContext) -> RuleEvaluation:
-    return RuleEvaluation(reviews=(EvidenceReview(ReviewCode.DEFERRED_RULE),))
+def verification_before_disclosure(_: VerificationOrderRule, context: EvaluationContext) -> RuleEvaluation:
+    if context.event_review is not None:
+        return RuleEvaluation(reviews=(context.event_review,))
+    return RuleEvaluation(violations=context.temporal_findings.premature_disclosures)
+
+
+def authorization_before_commitment(_: AuthorizationOrderRule, context: EvaluationContext) -> RuleEvaluation:
+    if context.event_review is not None:
+        return RuleEvaluation(reviews=(context.event_review,))
+    return RuleEvaluation(violations=context.temporal_findings.unauthorized_commitments)

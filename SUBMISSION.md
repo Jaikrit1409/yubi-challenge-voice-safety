@@ -6,7 +6,7 @@ Audit autonomous AI voice agents handling 100,000 daily calls for policy violati
 
 ## Solution Approach with Use Case
 
-The synthetic generator produces versioned call transcripts and separate evaluation labels. A supported example is an agent guaranteeing investment returns. The baseline records the responsible rule and evidence position. A premature-disclosure example awaits the temporal invariant evaluator.
+The synthetic generator produces versioned call transcripts and separate evaluation labels. The auditor records rule IDs and evidence positions for agent guarantees and for structured events such as disclosure before verification.
 
 ## User Interface Design
 
@@ -18,11 +18,11 @@ The JSONL reader validates one bounded UTF-8 line at a time. A validated YAML po
 
 ## Invariants, Concurrency & Edge Conditions
 
-Version 1 requires unique IDs, aware timestamps, and a contiguous chronological timeline. Structured event source labels do not authenticate evidence. Confirmed findings take precedence over review. Coverage is partial while verification-before-disclosure and authorization-before-commitment are deferred.
+Version 1 requires unique IDs, aware timestamps, and a contiguous chronological timeline. Temporal checks use only trusted complete event streams. Verification persists within a call, while authorization applies to one subsequent commitment. Confirmed findings take precedence over review.
 
 ## Empirical Benchmarks & Performance Metrics
 
-On the 100-call synthetic sample, the baseline found all 70 labeled instances of implemented violations. Including deferred rules, recall was 63.64% and F1 was 77.78%. These results measure template coverage. Bulk benchmarking and the final 180-second verification are deferred.
+On the 100-call synthetic sample, all seven rules produced 110 true positives, zero false positives, and zero false negatives. Precision, recall, and F1 were 100% on these templates. Ten calls passed, 80 failed, and 10 required review. Bulk benchmarking and final timing verification are deferred.
 
 ## Trade-Off Analysis & Scalability Limits
 

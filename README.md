@@ -42,7 +42,7 @@ The transcript format, trust boundary, and expected rule identifiers are project
 
 The audit command loads the YAML policy once, streams transcripts to a new JSONL report, prints aggregate counts as JSON, and writes sanitized JSON diagnostics to stderr. It accepts `--mode strict|tolerant` and `--max-record-bytes`. Strict mode retains the output already written and reports `completed: false` if it stops on an invalid line. Tolerant mode reports the bad line and continues. Audit exit codes are `0` for clean processing, `1` for rejected records, `2` for invalid arguments or policy, `3` for I/O errors, and `4` for evaluator failures. Findings and review decisions are reported in the output. They do not change a clean processing exit code.
 
-`--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. The baseline defers two temporal invariants, so its output reports partial coverage and every call without a confirmed violation requires review. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
+`--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. Policy 1.1.0 checks verification before disclosure and requires a fresh authorization for each commitment under the documented event contract. A call with resolved checks and sufficient trusted evidence can pass. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
 
 ## Run in Docker
 

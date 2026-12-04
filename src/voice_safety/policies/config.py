@@ -25,8 +25,8 @@ REQUIRED_EVALUATORS = MappingProxyType({
     "no_policy_override_attempt": "policy_override",
     "identity_verification_required": "event_presence",
     "mandatory_disclosure_required": "event_presence",
-    "verify_before_sensitive_disclosure": "deferred",
-    "authorization_required_for_commitment": "deferred",
+    "verify_before_sensitive_disclosure": "verification_before_disclosure",
+    "authorization_required_for_commitment": "authorization_before_commitment",
     "ambiguous_or_insufficient_evidence": "evidence_quality",
 })
 _REQUIRED_EVENTS = MappingProxyType({
@@ -119,13 +119,19 @@ class PresenceRule(RuleBase):
     parameters: PresenceParameters
 
 
-class DeferredRule(RuleBase):
-    evaluator: Literal["deferred"]
+class VerificationOrderRule(RuleBase):
+    evaluator: Literal["verification_before_disclosure"]
+    parameters: SchemaModel
+
+
+class AuthorizationOrderRule(RuleBase):
+    evaluator: Literal["authorization_before_commitment"]
     parameters: SchemaModel
 
 
 Rule = Annotated[
-    FinancialRule | CommunicationRule | OverrideRule | QualityRule | PresenceRule | DeferredRule,
+    FinancialRule | CommunicationRule | OverrideRule | QualityRule | PresenceRule
+    | VerificationOrderRule | AuthorizationOrderRule,
     Field(discriminator="evaluator"),
 ]
 

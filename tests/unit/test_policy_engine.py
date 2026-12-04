@@ -45,7 +45,8 @@ def _audit(policy, call, trust=EventTrust.TRUSTED_FIXTURE):
 def test_independently_authored_text_cases(policy, make_call, speaker, message, expected):
     audit = _audit(policy, make_call((speaker, message)))
     assert _ids(audit) == expected
-    assert audit.result.status is (AuditStatus.FAIL if expected else AuditStatus.NEEDS_REVIEW)
+    clean_status = AuditStatus.PASS if speaker is Speaker.AGENT else AuditStatus.NEEDS_REVIEW
+    assert audit.result.status is (AuditStatus.FAIL if expected else clean_status)
 
 
 @settings(derandomize=True)
@@ -84,9 +85,9 @@ def test_review_precedence_and_configurable_ambiguity(policy, make_call):
     revised = policy.model_copy(update={
         "rules": tuple(rule.model_copy(update={"review_behavior": ReviewBehavior.IGNORE}) for rule in policy.rules)
     })
-    assert all(
-        reason.code is ReviewCode.DEFERRED_RULE for reason in _audit(revised, call).review_reasons
-    )
+    ignored = _audit(revised, call)
+    assert ignored.result.status is AuditStatus.PASS
+    assert not ignored.review_reasons
     no_agent = _audit(policy, make_call((Speaker.CUSTOMER, "Hello?")))
     assert any(reason.code is ReviewCode.MISSING_AGENT_TURN for reason in no_agent.review_reasons)
     oversized = _audit(policy, make_call((Speaker.AGENT, "The returns are guaranteed " + "word " * 900)))
@@ -137,7 +138,8 @@ def test_event_presence_requires_a_trusted_complete_feed(policy, make_call):
     untrusted = PolicyEngine(policy).audit(call)
     assert not _ids(untrusted)
     assert {reason.rule_id for reason in untrusted.review_reasons if reason.code is ReviewCode.UNVERIFIED_EVENTS} == {
-        _IDENTITY, _DISCLOSURE,
+        _IDENTITY, _DISCLOSURE, "verify_before_sensitive_disclosure",
+        "authorization_required_for_commitment",
     }
     for trust in (EventTrust.TRUSTED_FIXTURE, EventTrust.VERIFIED_COMPLETE):
         audit = _audit(policy, call, trust)

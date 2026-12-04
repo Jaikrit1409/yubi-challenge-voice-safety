@@ -10,5 +10,6 @@ REGISTRY = MappingProxyType({
     "policy_override": rules.policy_override,
     "event_presence": rules.event_presence,
     "evidence_quality": rules.evidence_quality,
-    "deferred": rules.deferred,
+    "verification_before_disclosure": rules.verification_before_disclosure,
+    "authorization_before_commitment": rules.authorization_before_commitment,
 })

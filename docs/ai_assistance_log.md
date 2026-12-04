@@ -28,3 +28,7 @@
 - The final suite passed 113 tests, including checks that malformed explicit YAML map and integer tags produce sanitized configuration errors. Local dependency and smoke checks passed. A fresh Docker rebuild passed offline smoke and audited the 100-call sample with the same aggregate statuses as the local run.
 - After the verification scope changed, Codex consolidated Step 3 to 15 test functions and preserved the original 40 tests. The revised full suite passed 84 collected cases. The 100-call sample reproduced its original results. The earlier bulk run and Docker rebuild were not repeated.
 - For subsequent steps, use focused tests during implementation and one full suite before completion. Use the existing sample for routine evaluation. Reserve extensive adversarial testing for Step 7 and bulk benchmarking for Step 8. Rebuild Docker when dependencies, packaging, or container configuration change.
+## 2026-12-04 — Temporal safety invariants
+
+- Codex implemented both temporal rules in policy 1.1.0 and updated the obsolete deferred-rule assertions. The seven new focused test functions cover sequence ordering, repeated events, late authorization and verification, trust, and call isolation.
+- The focused run passed 49 cases and the single full run passed 93. The unchanged 100-call sample produced 110 true positives, zero false positives, and zero false negatives, with 10 PASS, 80 FAIL, and 10 NEEDS_REVIEW. No implementation or verification errors occurred. Docker and bulk benchmarking were skipped under the streamlined verification plan.

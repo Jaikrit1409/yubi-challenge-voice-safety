@@ -11,7 +11,7 @@ from voice_safety.schemas import Severity
 
 def test_load_valid_config_and_registry(policy):
     assert policy.schema_version == 1
-    assert policy.policy_version == "1.0.0"
+    assert policy.policy_version == "1.1.0"
     assert len(policy.rules) == 8
     assert {rule.evaluator for rule in policy.rules} == REGISTRY.keys()
     assert policy.rules[0].severity is Severity.HIGH
