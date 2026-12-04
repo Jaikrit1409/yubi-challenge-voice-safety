@@ -1,1 +1,1 @@
-"""Reserved for policies implementation."""
+"""Configurable deterministic policy auditing."""

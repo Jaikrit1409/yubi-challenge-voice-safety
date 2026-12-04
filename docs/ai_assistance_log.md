@@ -18,3 +18,13 @@
 - The sandbox denied the initial Windows CIM hardware queries. Codex obtained the processor model from the Windows registry and confirmed the logical CPU count through the process environment. No RAM measurement is claimed.
 - The final Git check showed that the Windows checkout can convert LF to CRLF. Codex pinned LF for sample JSONL files so a checkout preserves the generator's byte format.
 - Codex added schema, ingestion, generator, and CLI coverage and preserved all Step 1 tests. The full suite passed 40 tests. The existing smoke checks and `pip check` passed without reinstalling dependencies.
+
+## 2026-12-04 — Deterministic policy baseline
+
+- Codex implemented the versioned policy format, constrained YAML reader, registry, text and trusted-event checks, streaming audit CLI, separate evaluation harness, and independently authored tests. The two temporal invariants carry explicit deferred reasons in each baseline result.
+- An initial PowerShell inline policy check lost the path's Python string quotes and raised `NameError`. Passing the check through a PowerShell here-string verified policy 1.0.0 and its eight rules.
+- The first test run found that “Guaranteed returns are a myth” produced a false positive. Codex added a plural denial case. The duplicate-ID test also emitted a YAML alias because it reused the nested parameter mapping. A deep copy now exercises duplicate rule-ID validation, with alias rejection tested separately.
+- Codex measured the 100-call and 10,000-call runs under explicit synthetic fixture trust. The engine did not read labels. The separate scorer counted unsupported labels in full-policy recall. The rule design used knowledge of the templates, so the synthetic scores do not demonstrate generalization.
+- The final suite passed 113 tests, including checks that malformed explicit YAML map and integer tags produce sanitized configuration errors. Local dependency and smoke checks passed. A fresh Docker rebuild passed offline smoke and audited the 100-call sample with the same aggregate statuses as the local run.
+- After the verification scope changed, Codex consolidated Step 3 to 15 test functions and preserved the original 40 tests. The revised full suite passed 84 collected cases. The 100-call sample reproduced its original results. The earlier bulk run and Docker rebuild were not repeated.
+- For subsequent steps, use focused tests during implementation and one full suite before completion. Use the existing sample for routine evaluation. Reserve extensive adversarial testing for Step 7 and bulk benchmarking for Step 8. Rebuild Docker when dependencies, packaging, or container configuration change.

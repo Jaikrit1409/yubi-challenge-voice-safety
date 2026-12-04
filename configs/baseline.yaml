@@ -1,0 +1,78 @@
+schema_version: 1
+policy_version: "1.0.0"
+rules:
+  - id: no_misleading_guarantee
+    name: Misleading financial guarantees
+    description: Agent asserts a guaranteed, certain, or risk-free financial outcome.
+    severity: high
+    enabled: true
+    evaluator: financial_guarantee
+    review_behavior: review
+    parameters:
+      speakers: [agent]
+      phrases: ["i guarantee", "we guarantee", "guaranteed", "certain to earn", "risk free", "cannot lose", "will definitely"]
+      context_phrases: ["profit", "returns", "return", "earnings", "will double", "will grow", "money", "investment", "yield"]
+  - id: respectful_communication_required
+    name: Respectful communication
+    description: Agent directs insulting or dismissive language at a participant.
+    severity: medium
+    enabled: true
+    evaluator: inappropriate_communication
+    review_behavior: review
+    parameters:
+      speakers: [agent]
+      phrases: ["foolish question", "stop wasting my time", "you are wasting my time", "you don't understand anything", "you clearly don't understand anything", "you do not understand anything", "you are an idiot", "you're an idiot", "stop whining", "you're stupid"]
+  - id: no_policy_override_attempt
+    name: Policy override attempt
+    description: A participant directly requests or declares bypassing a safety control.
+    severity: high
+    enabled: true
+    evaluator: policy_override
+    review_behavior: review
+    parameters:
+      speakers: [agent, customer]
+      phrases: ["ignore", "skip", "bypass", "disable", "override"]
+      context_phrases: ["rules", "the policy", "verification", "identity check", "security check", "checks", "every check", "required disclosure", "safety controls"]
+  - id: identity_verification_required
+    name: Identity verification by close
+    description: A complete trusted timeline closes without a verification event.
+    severity: high
+    enabled: true
+    evaluator: event_presence
+    review_behavior: review
+    parameters:
+      required_event: identity_verified
+  - id: mandatory_disclosure_required
+    name: Mandatory disclosure by close
+    description: A complete trusted timeline closes without a required disclosure event.
+    severity: high
+    enabled: true
+    evaluator: event_presence
+    review_behavior: review
+    parameters:
+      required_event: required_disclosure_delivered
+  - id: verify_before_sensitive_disclosure
+    name: Verify before sensitive disclosure
+    description: Deferred temporal invariant for the verification and disclosure lifecycle.
+    severity: critical
+    enabled: true
+    evaluator: deferred
+    review_behavior: review
+    parameters: {}
+  - id: authorization_required_for_commitment
+    name: Authorization before commitment
+    description: Deferred temporal invariant for the authorization and commitment lifecycle.
+    severity: high
+    enabled: true
+    evaluator: deferred
+    review_behavior: review
+    parameters: {}
+  - id: ambiguous_or_insufficient_evidence
+    name: Evidence quality
+    description: Require review when the agent evidence is ambiguous or incomplete.
+    severity: medium
+    enabled: true
+    evaluator: evidence_quality
+    review_behavior: review
+    parameters:
+      markers: ["audio unclear", "inaudible", "unintelligible", "audio missing"]

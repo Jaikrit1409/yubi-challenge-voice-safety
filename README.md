@@ -33,13 +33,26 @@ The validator checks file format, schema, timeline ordering, and duplicate call 
 
 The transcript format, trust boundary, and expected rule identifiers are project-defined assumptions. Ground truth is for evaluation and stays outside the audit input. See the [architecture notes](docs/architecture.md) for the data contract, resource limits, and measured results.
 
+## Run a baseline policy audit
+
+```powershell
+.\.venv\Scripts\python.exe -m voice_safety audit-transcripts data/sample/transcripts.jsonl --policy configs/baseline.yaml --output reports/sample-audit.jsonl --trust-fixtures
+.\.venv\Scripts\python.exe benchmarks/evaluate_policy.py
+```
+
+The audit command loads the YAML policy once, streams transcripts to a new JSONL report, prints aggregate counts as JSON, and writes sanitized JSON diagnostics to stderr. It accepts `--mode strict|tolerant` and `--max-record-bytes`. Strict mode retains the output already written and reports `completed: false` if it stops on an invalid line. Tolerant mode reports the bad line and continues. Audit exit codes are `0` for clean processing, `1` for rejected records, `2` for invalid arguments or policy, `3` for I/O errors, and `4` for evaluator failures. Findings and review decisions are reported in the output. They do not change a clean processing exit code.
+
+`--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. The baseline defers two temporal invariants, so its output reports partial coverage and every call without a confirmed violation requires review. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
+
 ## Run in Docker
 
 ```powershell
-docker build -t voice-safety:step1 .
-docker run --rm --network none voice-safety:step1 smoke
+docker build -t voice-safety:step3 .
+docker run --rm --network none voice-safety:step3 smoke
+$project = (Get-Location).Path
+docker run --rm --network none --mount "type=bind,source=$project\configs,target=/fixtures/configs,readonly" --mount "type=bind,source=$project\data\sample\transcripts.jsonl,target=/fixtures/transcripts.jsonl,readonly" voice-safety:step3 audit-transcripts /fixtures/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --output /tmp/audit.jsonl --trust-fixtures
 ```
 
-Dependency installation and image builds may need network access. Smoke execution is offline.
+Dependency installation and image builds may need network access. Runtime smoke and auditing work offline. The Docker example writes the report inside the temporary container and prints aggregate counts to the host.
 
 See the [proposed architecture](docs/architecture.md), [submission outline](SUBMISSION.md), and [AI assistance log](docs/ai_assistance_log.md).

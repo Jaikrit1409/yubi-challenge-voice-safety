@@ -60,3 +60,36 @@ Measured on Windows 11 build 26300, x86-64, Intel Core i5-11400H at 2.70 GHz wit
 | 10,000 | 22,010,424 | 1,939,000 | 1.572137 s | 0.731676 s | 13,667 calls/s | 10,000 / 0 |
 
 The 100-call files matched a fresh regeneration byte for byte. Both file pairs had identical call IDs in the same order, with 10 and 1,000 calls per scenario respectively. The validator CLI also accepted both sizes. The 10,000-call runs used temporary files that were removed after verification. No peak-memory, policy-evaluation, concurrent-throughput, or final-sample timing measurement was performed.
+
+## Step 3 baseline policy engine
+
+The project taxonomy and fixture labels define seven violation rule IDs. `configs/baseline.yaml` adds one evidence-quality check. The override rule reports a direct customer or agent attempt to bypass a safety control, including a request the agent refuses. Missing identity verification and missing mandatory disclosure mean the corresponding event is absent when a complete trusted event feed closes.
+
+| Rule ID | Coverage | Evidence |
+| --- | --- | --- |
+| `no_misleading_guarantee` | Implemented | Agent assertion and nearby financial context |
+| `respectful_communication_required` | Implemented | Direct inappropriate agent wording |
+| `no_policy_override_attempt` | Implemented | Direct bypass request or declaration about a configured control |
+| `identity_verification_required` | Implemented for trusted complete feeds | Terminal close with no verification event |
+| `mandatory_disclosure_required` | Implemented for trusted complete feeds | Terminal close with no disclosure event |
+| `verify_before_sensitive_disclosure` | Deferred | Verification and disclosure lifecycle, including evidence order and scope |
+| `authorization_required_for_commitment` | Deferred | Authorization and commitment lifecycle, including evidence order and scope |
+| `ambiguous_or_insufficient_evidence` | Implemented review check | Unclear agent text, unmatched quotes, configured capture markers, or no agent turn |
+
+The YAML requires a schema version of 1, a numeric three-part `policy_version`, and rules with `id`, `name`, `description`, `severity`, `enabled`, `evaluator`, `review_behavior`, and `parameters`. The evaluator determines the allowed parameters. Text rules accept normalized literal `phrases` and `speakers`; the financial and override rules also require `context_phrases`. Event presence requires a `required_event`. Evidence quality requires `markers`. Deferred rules take an empty mapping. `review_behavior` is `review` or `ignore` for discretionary text ambiguity. It cannot suppress missing coverage, processing failures, untrusted or incomplete event feeds, or the text size limit in the text detectors.
+
+The loader rejects duplicate keys and rule IDs, aliases, unknown fields and evaluator types, unsupported schema versions, malformed parameters, and configurations larger than 64 KiB. The policy is validated once, stored in frozen models and tuples, and dispatched through a read-only registry. Bump `policy_version` when changing policy behavior so downstream artifacts can identify the published configuration.
+
+Text evaluation applies NFKC, case folding, Unicode word boundaries, whitespace and punctuation handling, and bounded literal phrases. It uses speaker attribution, nearby financial context, direct override wording, and conservative filters for negation, questions, quotations, and reported speech. It reviews marked unclear turns and skips turns over 4,096 characters. Each phrase is limited to eight words and each list to 48 entries. Configured phrases are literal, with no user-defined regular expressions. Clause-level rules can miss paraphrases, multilingual speech, sarcasm, or cross-turn context and can misread local context. The independent tests are hand-authored engineering checks with synthetic content, separate from the generator templates.
+
+Event evidence is unverified by default. Integrations can pass `EventTrust.VERIFIED_COMPLETE` only after establishing producer identity, integrity, and completeness of that call's event feed. The CLI exposes a separate synthetic fixture assertion. The engine never authenticates events from their `source` label. An authenticated feed still needs one terminal close to support an absence finding. Absence findings point to that close position. Conversational claims never create or satisfy a structured event.
+
+Confirmed findings produce `FAIL`. With no confirmed finding, unresolved evidence or a coverage gap produces `NEEDS_REVIEW`. `PASS` requires all applicable required checks to run and resolve. Missing, disabled, deferred, or failed evaluators are visible in review reasons. The shipped config yields partial coverage for every call because the two temporal invariants are deferred. An evaluator exception preserves findings from other evaluators and produces a fixed error code, with no exception message or transcript content.
+
+Each JSONL row wraps the existing `AuditResult` with policy version, trust mode, coverage, review reasons, and static evaluator provenance linked to each finding UUID. Equivalent rule hits are grouped into one finding per call with sorted unique evidence positions. Findings sort by their first evidence position and rule ID. IDs derive from the call UUID, policy version, rule ID, and evidence positions. Repeated evaluation of the same input uses the call end as a logical audit timestamp. API clients may supply an explicit aware wall-clock timestamp.
+
+### Evaluation and performance
+
+The evaluation command defaults to the 100-call sample and scores (call ID, rule ID) pairs against separate labels after auditing. The five implemented rules produced 70 true positives, zero false positives, and zero false negatives. Counting deferred rules adds 40 false negatives, for 63.64% recall and 77.78% F1.
+
+The sample produced 60 FAIL and 40 NEEDS_REVIEW statuses, with partial coverage on all 100 calls. The quality check flagged all 10 labeled ambiguous calls. The synthetic fixtures informed the baseline patterns, so these scores measure template coverage. Extensive adversarial testing is deferred to Step 7 and bulk benchmarking to Step 8.

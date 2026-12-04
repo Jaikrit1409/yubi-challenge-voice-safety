@@ -16,6 +16,10 @@ from voice_safety.ingestion.jsonl import (
     ValidationMode,
     read_transcripts,
 )
+from voice_safety.pipeline.audit import audit_stream, emit_error
+from voice_safety.policies.config import PolicyConfigError, load_policy
+from voice_safety.policies.engine import PolicyEngine
+from voice_safety.policies.rules import EventTrust
 from voice_safety.synthetic import Scenario, write_dataset
 
 
@@ -94,6 +98,27 @@ def _validate(args: argparse.Namespace) -> int:
     return 1 if invalid else 0
 
 
+def _audit(args: argparse.Namespace) -> int:
+    trust = EventTrust.TRUSTED_FIXTURE if args.trust_fixtures else EventTrust.UNVERIFIED
+    try:
+        engine = PolicyEngine(load_policy(args.policy))
+        with args.input.open("rb") as source, args.output.open(
+            "x", encoding="utf-8", newline="\n"
+        ) as output:
+            summary = audit_stream(
+                source, output, sys.stderr, engine=engine, mode=ValidationMode(args.mode),
+                max_record_bytes=args.max_record_bytes, trust=trust,
+            )
+    except PolicyConfigError as exc:
+        emit_error(sys.stderr, str(exc))
+        return 2
+    except OSError:
+        emit_error(sys.stderr, "audit_io_error")
+        return 3
+    print(json.dumps(summary.as_dict()))
+    return summary.exit_code
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="AI voice agent safety validation")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -124,5 +149,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         help=f"Maximum bytes per line including terminator, default {DEFAULT_MAX_RECORD_BYTES}",
     )
     validate.set_defaults(handler=_validate)
+
+    audit = commands.add_parser("audit-transcripts", help="Stream baseline audit results as JSONL")
+    audit.add_argument("input", type=Path, help="UTF-8 transcript JSONL file")
+    audit.add_argument("--policy", required=True, type=Path, help="Versioned YAML policy")
+    audit.add_argument("--output", required=True, type=Path, help="New audit JSONL file")
+    audit.add_argument(
+        "--mode", choices=list(ValidationMode), default=ValidationMode.STRICT,
+        help="Stop at the first bad record or report all invalid records, default strict",
+    )
+    audit.add_argument(
+        "--max-record-bytes", type=_positive_int, default=DEFAULT_MAX_RECORD_BYTES,
+        help=f"Maximum bytes per line including terminator, default {DEFAULT_MAX_RECORD_BYTES}",
+    )
+    audit.add_argument(
+        "--trust-fixtures", action="store_true",
+        help="Assert a complete synthetic fixture event feed for fixture evaluation only",
+    )
+    audit.set_defaults(handler=_audit)
     args = parser.parse_args(argv)
     return args.handler(args)

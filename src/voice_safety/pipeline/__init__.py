@@ -1,1 +1,1 @@
-"""Reserved for pipeline implementation."""
+"""Streaming audit orchestration."""

@@ -6,27 +6,27 @@ Audit autonomous AI voice agents handling 100,000 daily calls for policy violati
 
 ## Solution Approach with Use Case
 
-The synthetic generator produces versioned call transcripts plus separate evaluation labels. A premature-disclosure example records a sensitive disclosure before identity verification and passes structural validation for a future audit.
+The synthetic generator produces versioned call transcripts and separate evaluation labels. A supported example is an agent guaranteeing investment returns. The baseline records the responsible rule and evidence position. A premature-disclosure example awaits the temporal invariant evaluator.
 
 ## User Interface Design
 
-The CLI provides `smoke`, `generate-dataset`, and `validate-transcripts`. Strict validation stops at the first invalid line. Tolerant validation reports every invalid line and a final count.
+The CLI provides `smoke`, `generate-dataset`, `validate-transcripts`, and `audit-transcripts`. Audit emits JSONL findings and aggregate counts. Strict mode stops at the first invalid line. Tolerant mode reports rejected lines and continues.
 
 ## System Architecture & Technical Approach
 
-The JSONL reader validates one bounded UTF-8 line at a time. Future stages will use versioned policy configuration and bounded concurrency across calls.
+The JSONL reader validates one bounded UTF-8 line at a time. A validated YAML policy dispatches independent literal text and trusted-event checks. The audit streams results with stable evidence ordering while keeping evaluation labels separate.
 
 ## Invariants, Concurrency & Edge Conditions
 
-Version 1 requires unique identifiers, timezone-aware timestamps, and a contiguous chronological timeline. The reader reports malformed input and repeated call IDs. Structured event labels require independent authentication. Semantic findings cannot override hard violations.
+Version 1 requires unique IDs, aware timestamps, and a contiguous chronological timeline. Structured event source labels do not authenticate evidence. Confirmed findings take precedence over review. Coverage is partial while verification-before-disclosure and authorization-before-commitment are deferred.
 
 ## Empirical Benchmarks & Performance Metrics
 
-On Windows with Python 3.12.6, 10,000 synthetic calls took a median 1.572 seconds to generate and 0.732 seconds to ingest across three runs. Final sample runtime, including policy evaluation, remains to be measured against the 180-second limit.
+On the 100-call synthetic sample, the baseline found all 70 labeled instances of implemented violations. Including deferred rules, recall was 63.64% and F1 was 77.78%. These results measure template coverage. Bulk benchmarking and the final 180-second verification are deferred.
 
 ## Trade-Off Analysis & Scalability Limits
 
-Exact per-stream duplicate detection stores one ID per valid call, while the byte cap bounds per-record work. Peak load, worker count, and end-to-end limits remain to be measured.
+Exact duplicate detection stores one ID per valid call. Bounded literal patterns offer predictable execution and limited language coverage. Peak load, concurrency, and complete policy execution remain to be measured.
 
 ## AI Assistance Audit Log
 
