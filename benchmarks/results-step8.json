@@ -1,0 +1,2073 @@
+{
+  "environment": {
+    "processor": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 12,
+    "python": "3.12.6",
+    "reported_physical_memory_bytes": 16910163968
+  },
+  "seed": 42,
+  "policy_version": "1.2.0",
+  "model": {
+    "format_version": 1,
+    "dataset_version": "fictional-risk-v1",
+    "model_id": "d310c7135cda79cb13f610e15be69e8c8a01c13578341067f3401e134e72b70e",
+    "file_sha256": "05f0910371f553a586856e3b448cd3ece26dcc09e4bcbe6b9574d760660225de"
+  },
+  "completed": true,
+  "workloads": {
+    "100": {
+      "calls": 100,
+      "generation_seconds": 0.0207162,
+      "input_bytes": 226146,
+      "runs": [
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 0.0521461,
+          "calls_per_second": 1917.6889546869277,
+          "wall_ms_per_call": 0.5214610000000001,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 0.285665,
+            "p50_ms": 0.2551,
+            "p95_ms": 0.5306,
+            "p99_ms": 0.8705
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.009,
+              "engine_setup_ms": 0.0428
+            }
+          ],
+          "peak_job_commit_bytes": 25976832,
+          "job_cpu_seconds": 0.046875,
+          "job_cpu_cores_average": 0.8989166975094973,
+          "job_cpu_pct_logical_capacity": 7.490972479245811,
+          "resource_note": null,
+          "audit_bytes": 74289,
+          "summary": {
+            "passed": 10,
+            "failed": 80,
+            "needs_review": 10,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 0.6487236,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 16,
+          "wall_seconds": 0.6106521,
+          "calls_per_second": 163.75936478397438,
+          "wall_ms_per_call": 6.106521,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 0.332156,
+            "p50_ms": 0.2888,
+            "p95_ms": 0.5604,
+            "p99_ms": 0.6344
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 579.1992,
+              "engine_setup_ms": 0.033
+            },
+            {
+              "start_offset_ms": 484.6284,
+              "engine_setup_ms": 0.0566
+            }
+          ],
+          "peak_job_commit_bytes": 75849728,
+          "job_cpu_seconds": 0.859375,
+          "job_cpu_cores_average": 1.4073070411122797,
+          "job_cpu_pct_logical_capacity": 11.727558675935665,
+          "resource_note": null,
+          "audit_bytes": 74289,
+          "summary": {
+            "passed": 10,
+            "failed": 80,
+            "needs_review": 10,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 1.1044532,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 16,
+          "wall_seconds": 0.8559519,
+          "calls_per_second": 116.82899471337116,
+          "wall_ms_per_call": 8.559519,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 0.479807,
+            "p50_ms": 0.4077,
+            "p95_ms": 0.9109,
+            "p99_ms": 0.9907
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 727.4715,
+              "engine_setup_ms": 0.0389
+            },
+            {
+              "start_offset_ms": 624.6854,
+              "engine_setup_ms": 0.0663
+            },
+            {
+              "start_offset_ms": 817.5971,
+              "engine_setup_ms": 0.0411
+            },
+            {
+              "start_offset_ms": 507.2477,
+              "engine_setup_ms": 0.05
+            }
+          ],
+          "peak_job_commit_bytes": 113373184,
+          "job_cpu_seconds": 1.890625,
+          "job_cpu_cores_average": 2.2087981812996733,
+          "job_cpu_pct_logical_capacity": 18.406651510830613,
+          "resource_note": null,
+          "audit_bytes": 74289,
+          "summary": {
+            "passed": 10,
+            "failed": 80,
+            "needs_review": 10,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 1.4303043,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 1.6903555,
+          "calls_per_second": 59.15915320771282,
+          "wall_ms_per_call": 16.903554999999997,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 1.830812,
+            "p50_ms": 1.6365,
+            "p95_ms": 2.8269,
+            "p99_ms": 3.671
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0071,
+              "engine_setup_ms": 1483.5755
+            }
+          ],
+          "peak_job_commit_bytes": 826376192,
+          "job_cpu_seconds": 1.40625,
+          "job_cpu_cores_average": 0.8319255919834615,
+          "job_cpu_pct_logical_capacity": 6.932713266528846,
+          "resource_note": null,
+          "audit_bytes": 222330,
+          "summary": {
+            "passed": 2,
+            "failed": 80,
+            "needs_review": 18,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 2.32125,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 16,
+          "wall_seconds": 2.5001505,
+          "calls_per_second": 39.99759214495287,
+          "wall_ms_per_call": 25.001505,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 2.297533,
+            "p50_ms": 2.3214,
+            "p95_ms": 3.0925,
+            "p99_ms": 3.635
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 494.1801,
+              "engine_setup_ms": 1351.25
+            },
+            {
+              "start_offset_ms": 983.0097,
+              "engine_setup_ms": 1383.5479
+            }
+          ],
+          "peak_job_commit_bytes": 189214720,
+          "job_cpu_seconds": 3.265625,
+          "job_cpu_cores_average": 1.3061713684836171,
+          "job_cpu_pct_logical_capacity": 10.884761404030144,
+          "resource_note": null,
+          "audit_bytes": 222330,
+          "summary": {
+            "passed": 2,
+            "failed": 80,
+            "needs_review": 18,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 3.0674856,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 16,
+          "wall_seconds": 3.4857994,
+          "calls_per_second": 28.687824089934722,
+          "wall_ms_per_call": 34.857994,
+          "engine_latency": {
+            "samples": 100,
+            "mean_ms": 2.871788,
+            "p50_ms": 2.7815,
+            "p95_ms": 4.1467,
+            "p99_ms": 4.86
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 451.1499,
+              "engine_setup_ms": 1429.1393
+            },
+            {
+              "start_offset_ms": 1436.752,
+              "engine_setup_ms": 1439.8246
+            },
+            {
+              "start_offset_ms": 938.5213,
+              "engine_setup_ms": 1503.2183
+            },
+            {
+              "start_offset_ms": 1920.698,
+              "engine_setup_ms": 1435.397
+            }
+          ],
+          "peak_job_commit_bytes": 290705408,
+          "job_cpu_seconds": 6.9375,
+          "job_cpu_cores_average": 1.9902177962392213,
+          "job_cpu_pct_logical_capacity": 16.58514830199351,
+          "resource_note": null,
+          "audit_bytes": 222330,
+          "summary": {
+            "passed": 2,
+            "failed": 80,
+            "needs_review": 18,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100
+          },
+          "measurement_process_wall_seconds": 4.0644883,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        }
+      ]
+    },
+    "1000": {
+      "calls": 1000,
+      "generation_seconds": 0.1863603,
+      "input_bytes": 2201997,
+      "runs": [
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 0.4619618,
+          "calls_per_second": 2164.6811489608017,
+          "wall_ms_per_call": 0.4619618,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.3039358,
+            "p50_ms": 0.2545,
+            "p95_ms": 0.6476,
+            "p99_ms": 0.8847
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0067,
+              "engine_setup_ms": 0.0318
+            }
+          ],
+          "peak_job_commit_bytes": 25849856,
+          "job_cpu_seconds": 0.4375,
+          "job_cpu_cores_average": 0.9470480026703507,
+          "job_cpu_pct_logical_capacity": 7.89206668891959,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 0.9566104,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 16,
+          "wall_seconds": 0.9506158,
+          "calls_per_second": 1051.9496940825095,
+          "wall_ms_per_call": 0.9506158,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.34578729999999996,
+            "p50_ms": 0.3215,
+            "p95_ms": 0.5567,
+            "p99_ms": 0.7515
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 601.7647,
+              "engine_setup_ms": 0.0419
+            },
+            {
+              "start_offset_ms": 475.3877,
+              "engine_setup_ms": 0.0486
+            }
+          ],
+          "peak_job_commit_bytes": 78577664,
+          "job_cpu_seconds": 1.71875,
+          "job_cpu_cores_average": 1.808038536704313,
+          "job_cpu_pct_logical_capacity": 15.066987805869276,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.489303,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 64,
+          "wall_seconds": 0.9273395,
+          "calls_per_second": 1078.3537205090477,
+          "wall_ms_per_call": 0.9273395,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.3417596,
+            "p50_ms": 0.2792,
+            "p95_ms": 0.6329,
+            "p99_ms": 1.1447
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 608.012,
+              "engine_setup_ms": 0.0349
+            },
+            {
+              "start_offset_ms": 498.4235,
+              "engine_setup_ms": 0.045
+            }
+          ],
+          "peak_job_commit_bytes": 84967424,
+          "job_cpu_seconds": 1.75,
+          "job_cpu_cores_average": 1.8871190108908333,
+          "job_cpu_pct_logical_capacity": 15.725991757423612,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.4460065,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 128,
+          "wall_seconds": 0.9349012,
+          "calls_per_second": 1069.6317429050257,
+          "wall_ms_per_call": 0.9349012,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.37504129999999997,
+            "p50_ms": 0.3669,
+            "p95_ms": 0.5842,
+            "p99_ms": 0.6614
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 448.5393,
+              "engine_setup_ms": 0.052
+            },
+            {
+              "start_offset_ms": 577.2495,
+              "engine_setup_ms": 0.0346
+            }
+          ],
+          "peak_job_commit_bytes": 90923008,
+          "job_cpu_seconds": 1.640625,
+          "job_cpu_cores_average": 1.7548645782035577,
+          "job_cpu_pct_logical_capacity": 14.62387148502965,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.5213679,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 16,
+          "wall_seconds": 0.965972,
+          "calls_per_second": 1035.2266939414392,
+          "wall_ms_per_call": 0.965972,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.419744,
+            "p50_ms": 0.3968,
+            "p95_ms": 0.6991,
+            "p99_ms": 0.9198
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 740.3691,
+              "engine_setup_ms": 0.0693
+            },
+            {
+              "start_offset_ms": 492.715,
+              "engine_setup_ms": 0.056
+            },
+            {
+              "start_offset_ms": 630.3947,
+              "engine_setup_ms": 0.0444
+            },
+            {
+              "start_offset_ms": 857.422,
+              "engine_setup_ms": 0.068
+            }
+          ],
+          "peak_job_commit_bytes": 129839104,
+          "job_cpu_seconds": 2.78125,
+          "job_cpu_cores_average": 2.8792242425246277,
+          "job_cpu_pct_logical_capacity": 23.993535354371897,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.5391578,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 64,
+          "wall_seconds": 0.9912602,
+          "calls_per_second": 1008.816857571806,
+          "wall_ms_per_call": 0.9912602,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.4809917,
+            "p50_ms": 0.4349,
+            "p95_ms": 0.928,
+            "p99_ms": 1.2775
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 904.449,
+              "engine_setup_ms": 0.051
+            },
+            {
+              "start_offset_ms": 759.6351,
+              "engine_setup_ms": 0.0567
+            },
+            {
+              "start_offset_ms": 512.9636,
+              "engine_setup_ms": 0.0386
+            },
+            {
+              "start_offset_ms": 636.9624,
+              "engine_setup_ms": 0.0436
+            }
+          ],
+          "peak_job_commit_bytes": 138309632,
+          "job_cpu_seconds": 2.953125,
+          "job_cpu_cores_average": 2.97916228251674,
+          "job_cpu_pct_logical_capacity": 24.826352354306167,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.5266187,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 0.9346172,
+          "calls_per_second": 1069.9567694666864,
+          "wall_ms_per_call": 0.9346172,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 0.3838587,
+            "p50_ms": 0.3427,
+            "p95_ms": 0.6365,
+            "p99_ms": 0.9702
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 484.0391,
+              "engine_setup_ms": 0.0568
+            },
+            {
+              "start_offset_ms": 865.3453,
+              "engine_setup_ms": 0.047
+            },
+            {
+              "start_offset_ms": 627.5396,
+              "engine_setup_ms": 0.0322
+            },
+            {
+              "start_offset_ms": 735.6032,
+              "engine_setup_ms": 0.036
+            }
+          ],
+          "peak_job_commit_bytes": 146690048,
+          "job_cpu_seconds": 2.625,
+          "job_cpu_cores_average": 2.808636519850052,
+          "job_cpu_pct_logical_capacity": 23.405304332083766,
+          "resource_note": null,
+          "audit_bytes": 742833,
+          "summary": {
+            "passed": 100,
+            "failed": 800,
+            "needs_review": 100,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 1.5302185,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 3.0786486,
+          "calls_per_second": 324.8178437772989,
+          "wall_ms_per_call": 3.0786486,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 1.5863497,
+            "p50_ms": 1.4569,
+            "p95_ms": 2.4306,
+            "p99_ms": 3.5765
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0067,
+              "engine_setup_ms": 1320.0256
+            }
+          ],
+          "peak_job_commit_bytes": 827068416,
+          "job_cpu_seconds": 2.78125,
+          "job_cpu_cores_average": 0.9033996280056126,
+          "job_cpu_pct_logical_capacity": 7.528330233380105,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 3.6804071,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 16,
+          "wall_seconds": 3.4948439,
+          "calls_per_second": 286.1358128184209,
+          "wall_ms_per_call": 3.4948439,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.0046582,
+            "p50_ms": 1.904,
+            "p95_ms": 3.1111,
+            "p99_ms": 4.3794
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 447.4499,
+              "engine_setup_ms": 1361.2872
+            },
+            {
+              "start_offset_ms": 903.2139,
+              "engine_setup_ms": 1376.5126
+            }
+          ],
+          "peak_job_commit_bytes": 199049216,
+          "job_cpu_seconds": 5.53125,
+          "job_cpu_cores_average": 1.5826887146518906,
+          "job_cpu_pct_logical_capacity": 13.189072622099088,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.0649794,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 64,
+          "wall_seconds": 3.6637908,
+          "calls_per_second": 272.9413480704193,
+          "wall_ms_per_call": 3.6637908,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.2936413,
+            "p50_ms": 2.201,
+            "p95_ms": 3.4081,
+            "p99_ms": 5.861
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 944.5426,
+              "engine_setup_ms": 1425.6147
+            },
+            {
+              "start_offset_ms": 443.0948,
+              "engine_setup_ms": 1374.015
+            }
+          ],
+          "peak_job_commit_bytes": 203845632,
+          "job_cpu_seconds": 5.84375,
+          "job_cpu_cores_average": 1.5950010027865127,
+          "job_cpu_pct_logical_capacity": 13.291675023220941,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.2107553,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 128,
+          "wall_seconds": 3.4619163,
+          "calls_per_second": 288.8573591452803,
+          "wall_ms_per_call": 3.4619163,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.0597606,
+            "p50_ms": 1.8637,
+            "p95_ms": 2.8655,
+            "p99_ms": 3.8614
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 451.4583,
+              "engine_setup_ms": 1354.7472
+            },
+            {
+              "start_offset_ms": 964.9655,
+              "engine_setup_ms": 1318.9001
+            }
+          ],
+          "peak_job_commit_bytes": 211972096,
+          "job_cpu_seconds": 5.796875,
+          "job_cpu_cores_average": 1.6744700037952969,
+          "job_cpu_pct_logical_capacity": 13.95391669829414,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.0405325,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 16,
+          "wall_seconds": 4.0597608,
+          "calls_per_second": 246.31993096736142,
+          "wall_ms_per_call": 4.0597608,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.8400008,
+            "p50_ms": 2.6959,
+            "p95_ms": 4.4623,
+            "p99_ms": 5.428
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 477.2351,
+              "engine_setup_ms": 1582.6255
+            },
+            {
+              "start_offset_ms": 2094.4656,
+              "engine_setup_ms": 1790.8149
+            },
+            {
+              "start_offset_ms": 1025.7402,
+              "engine_setup_ms": 1591.3032
+            },
+            {
+              "start_offset_ms": 1580.4258,
+              "engine_setup_ms": 1600.7141
+            }
+          ],
+          "peak_job_commit_bytes": 366870528,
+          "job_cpu_seconds": 11.140625,
+          "job_cpu_cores_average": 2.744157980933261,
+          "job_cpu_pct_logical_capacity": 22.867983174443836,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.5683265,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 64,
+          "wall_seconds": 3.8924069,
+          "calls_per_second": 256.9104478773789,
+          "wall_ms_per_call": 3.8924069,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.7836742,
+            "p50_ms": 2.6558,
+            "p95_ms": 4.2351,
+            "p99_ms": 5.2653
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 929.6135,
+              "engine_setup_ms": 1569.9852
+            },
+            {
+              "start_offset_ms": 1418.5478,
+              "engine_setup_ms": 1626.4091
+            },
+            {
+              "start_offset_ms": 2018.1173,
+              "engine_setup_ms": 1667.7777
+            },
+            {
+              "start_offset_ms": 461.8879,
+              "engine_setup_ms": 1492.5648
+            }
+          ],
+          "peak_job_commit_bytes": 371376128,
+          "job_cpu_seconds": 10.8125,
+          "job_cpu_cores_average": 2.777844217674159,
+          "job_cpu_pct_logical_capacity": 23.14870181395133,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.4408453,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 4.3403008,
+          "calls_per_second": 230.39877789115448,
+          "wall_ms_per_call": 4.3403008,
+          "engine_latency": {
+            "samples": 1000,
+            "mean_ms": 2.8382297000000003,
+            "p50_ms": 2.7286,
+            "p95_ms": 3.8299,
+            "p99_ms": 5.3437
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 1809.3243,
+              "engine_setup_ms": 1690.0444
+            },
+            {
+              "start_offset_ms": 2405.0608,
+              "engine_setup_ms": 1732.8569
+            },
+            {
+              "start_offset_ms": 1231.418,
+              "engine_setup_ms": 1656.581
+            },
+            {
+              "start_offset_ms": 595.0437,
+              "engine_setup_ms": 1707.7145
+            }
+          ],
+          "peak_job_commit_bytes": 387829760,
+          "job_cpu_seconds": 11.390625,
+          "job_cpu_cores_average": 2.6243860794164315,
+          "job_cpu_pct_logical_capacity": 21.869883995136927,
+          "resource_note": null,
+          "audit_bytes": 2175719,
+          "summary": {
+            "passed": 49,
+            "failed": 800,
+            "needs_review": 151,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 1000
+          },
+          "measurement_process_wall_seconds": 4.9091324,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        }
+      ]
+    },
+    "10000": {
+      "calls": 10000,
+      "generation_seconds": 1.9928411,
+      "input_bytes": 22010424,
+      "runs": [
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 4.1534537,
+          "calls_per_second": 2407.63487985914,
+          "wall_ms_per_call": 0.41534537,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 0.28630454,
+            "p50_ms": 0.2488,
+            "p95_ms": 0.5258,
+            "p99_ms": 0.8281
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0084,
+              "engine_setup_ms": 0.0486
+            }
+          ],
+          "peak_job_commit_bytes": 28729344,
+          "job_cpu_seconds": 4.109375,
+          "job_cpu_cores_average": 0.9893874584421153,
+          "job_cpu_pct_logical_capacity": 8.244895487017628,
+          "resource_note": null,
+          "audit_bytes": 7428064,
+          "summary": {
+            "passed": 1000,
+            "failed": 8000,
+            "needs_review": 1000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 4.686196,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 64,
+          "wall_seconds": 4.2510422,
+          "calls_per_second": 2352.364321389235,
+          "wall_ms_per_call": 0.42510422,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 0.34651909999999997,
+            "p50_ms": 0.3016,
+            "p95_ms": 0.5857,
+            "p99_ms": 0.9098
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 426.1338,
+              "engine_setup_ms": 0.0522
+            },
+            {
+              "start_offset_ms": 533.5941,
+              "engine_setup_ms": 0.0297
+            }
+          ],
+          "peak_job_commit_bytes": 87875584,
+          "job_cpu_seconds": 8.15625,
+          "job_cpu_cores_average": 1.9186471496330948,
+          "job_cpu_pct_logical_capacity": 15.988726246942457,
+          "resource_note": null,
+          "audit_bytes": 7428064,
+          "summary": {
+            "passed": 1000,
+            "failed": 8000,
+            "needs_review": 1000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 4.8453271,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 128,
+          "wall_seconds": 4.3385523,
+          "calls_per_second": 2304.916319667277,
+          "wall_ms_per_call": 0.43385523000000004,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 0.35187192,
+            "p50_ms": 0.3083,
+            "p95_ms": 0.5852,
+            "p99_ms": 0.8161
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 596.2243,
+              "engine_setup_ms": 0.0971
+            },
+            {
+              "start_offset_ms": 477.1056,
+              "engine_setup_ms": 0.0476
+            }
+          ],
+          "peak_job_commit_bytes": 93188096,
+          "job_cpu_seconds": 8.390625,
+          "job_cpu_cores_average": 1.9339688494708247,
+          "job_cpu_pct_logical_capacity": 16.11640707892354,
+          "resource_note": null,
+          "audit_bytes": 7428064,
+          "summary": {
+            "passed": 1000,
+            "failed": 8000,
+            "needs_review": 1000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 4.8559924,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 3.9596037,
+          "calls_per_second": 2525.5052671053922,
+          "wall_ms_per_call": 0.39596037,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 0.36639664,
+            "p50_ms": 0.3414,
+            "p95_ms": 0.5976,
+            "p99_ms": 0.7633
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 514.3391,
+              "engine_setup_ms": 0.0707
+            },
+            {
+              "start_offset_ms": 661.4232,
+              "engine_setup_ms": 0.0434
+            },
+            {
+              "start_offset_ms": 786.5578,
+              "engine_setup_ms": 0.051
+            },
+            {
+              "start_offset_ms": 929.3133,
+              "engine_setup_ms": 0.0603
+            }
+          ],
+          "peak_job_commit_bytes": 156954624,
+          "job_cpu_seconds": 10.046875,
+          "job_cpu_cores_average": 2.5373435730449487,
+          "job_cpu_pct_logical_capacity": 21.144529775374576,
+          "resource_note": null,
+          "audit_bytes": 7428064,
+          "summary": {
+            "passed": 1000,
+            "failed": 8000,
+            "needs_review": 1000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 4.5660487,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 21.1279354,
+          "calls_per_second": 473.30701323518815,
+          "wall_ms_per_call": 2.1127935399999997,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 1.79563725,
+            "p50_ms": 1.5296,
+            "p95_ms": 3.0805,
+            "p99_ms": 4.4439
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0074,
+              "engine_setup_ms": 1227.5424
+            }
+          ],
+          "peak_job_commit_bytes": 830529536,
+          "job_cpu_seconds": 20.625,
+          "job_cpu_cores_average": 0.9761957147975756,
+          "job_cpu_pct_logical_capacity": 8.134964289979797,
+          "resource_note": null,
+          "audit_bytes": 21748975,
+          "summary": {
+            "passed": 513,
+            "failed": 8000,
+            "needs_review": 1487,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 21.7610669,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 2,
+          "batch_size": 128,
+          "wall_seconds": 16.0741117,
+          "calls_per_second": 622.1183594238679,
+          "wall_ms_per_call": 1.60741117,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 2.2324527400000003,
+            "p50_ms": 2.2273,
+            "p95_ms": 3.1604,
+            "p99_ms": 4.5037
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 480.3666,
+              "engine_setup_ms": 1414.6578
+            },
+            {
+              "start_offset_ms": 975.0203,
+              "engine_setup_ms": 1373.2744
+            }
+          ],
+          "peak_job_commit_bytes": 215216128,
+          "job_cpu_seconds": 30.46875,
+          "job_cpu_cores_average": 1.8955168763695975,
+          "job_cpu_pct_logical_capacity": 15.795973969746647,
+          "resource_note": null,
+          "audit_bytes": 21748975,
+          "summary": {
+            "passed": 513,
+            "failed": 8000,
+            "needs_review": 1487,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 16.5993908,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 64,
+          "wall_seconds": 11.6979853,
+          "calls_per_second": 854.8480566136461,
+          "wall_ms_per_call": 1.1697985299999998,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 2.6617697799999998,
+            "p50_ms": 2.5824,
+            "p95_ms": 3.9339,
+            "p99_ms": 5.3828
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 980.6055,
+              "engine_setup_ms": 1828.6769
+            },
+            {
+              "start_offset_ms": 452.1047,
+              "engine_setup_ms": 1749.9119
+            },
+            {
+              "start_offset_ms": 1539.4065,
+              "engine_setup_ms": 1872.9082
+            },
+            {
+              "start_offset_ms": 2290.8969,
+              "engine_setup_ms": 1713.5309
+            }
+          ],
+          "peak_job_commit_bytes": 381890560,
+          "job_cpu_seconds": 39.578125,
+          "job_cpu_cores_average": 3.3833283240661967,
+          "job_cpu_pct_logical_capacity": 28.194402700551638,
+          "resource_note": null,
+          "audit_bytes": 21748975,
+          "summary": {
+            "passed": 513,
+            "failed": 8000,
+            "needs_review": 1487,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 12.2523816,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 11.2368906,
+          "calls_per_second": 889.9259017436727,
+          "wall_ms_per_call": 1.12368906,
+          "engine_latency": {
+            "samples": 10000,
+            "mean_ms": 2.60292367,
+            "p50_ms": 2.6141,
+            "p95_ms": 3.5683,
+            "p99_ms": 4.9291
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 1939.6821,
+              "engine_setup_ms": 1833.5129
+            },
+            {
+              "start_offset_ms": 944.2464,
+              "engine_setup_ms": 1466.788
+            },
+            {
+              "start_offset_ms": 1437.6242,
+              "engine_setup_ms": 1640.9846
+            },
+            {
+              "start_offset_ms": 459.7047,
+              "engine_setup_ms": 1401.4035
+            }
+          ],
+          "peak_job_commit_bytes": 397352960,
+          "job_cpu_seconds": 39.390625,
+          "job_cpu_cores_average": 3.5054737473371858,
+          "job_cpu_pct_logical_capacity": 29.212281227809882,
+          "resource_note": null,
+          "audit_bytes": 21748975,
+          "summary": {
+            "passed": 513,
+            "failed": 8000,
+            "needs_review": 1487,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 10000
+          },
+          "measurement_process_wall_seconds": 11.8095486,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        }
+      ]
+    },
+    "100000": {
+      "calls": 100000,
+      "generation_seconds": 19.1664546,
+      "input_bytes": 220099024,
+      "runs": [
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 43.4706197,
+          "calls_per_second": 2300.4042889225248,
+          "wall_ms_per_call": 0.434706197,
+          "engine_latency": {
+            "samples": 100000,
+            "mean_ms": 0.29919558399999996,
+            "p50_ms": 0.2587,
+            "p95_ms": 0.547,
+            "p99_ms": 0.827
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0119,
+              "engine_setup_ms": 0.0559
+            }
+          ],
+          "peak_job_commit_bytes": 44797952,
+          "job_cpu_seconds": 43.09375,
+          "job_cpu_cores_average": 0.9913304732575505,
+          "job_cpu_pct_logical_capacity": 8.261087277146254,
+          "resource_note": null,
+          "audit_bytes": 74281145,
+          "summary": {
+            "passed": 10000,
+            "failed": 80000,
+            "needs_review": 10000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100000
+          },
+          "measurement_process_wall_seconds": 44.0013911,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 38.6717795,
+          "calls_per_second": 2585.8649716390732,
+          "wall_ms_per_call": 0.386717795,
+          "engine_latency": {
+            "samples": 100000,
+            "mean_ms": 0.36521796500000003,
+            "p50_ms": 0.3347,
+            "p95_ms": 0.6008,
+            "p99_ms": 0.7881
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 634.9596,
+              "engine_setup_ms": 0.0613
+            },
+            {
+              "start_offset_ms": 491.0785,
+              "engine_setup_ms": 0.0356
+            },
+            {
+              "start_offset_ms": 913.6347,
+              "engine_setup_ms": 0.0777
+            },
+            {
+              "start_offset_ms": 769.5912,
+              "engine_setup_ms": 0.0567
+            }
+          ],
+          "peak_job_commit_bytes": 170237952,
+          "job_cpu_seconds": 88.0,
+          "job_cpu_cores_average": 2.2755611750423848,
+          "job_cpu_pct_logical_capacity": 18.96300979201987,
+          "resource_note": null,
+          "audit_bytes": 74281145,
+          "summary": {
+            "passed": 10000,
+            "failed": 80000,
+            "needs_review": 10000,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100000
+          },
+          "measurement_process_wall_seconds": 39.3284772,
+          "mode": "deterministic",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 1,
+          "batch_size": null,
+          "wall_seconds": 206.6196459,
+          "calls_per_second": 483.98108303988727,
+          "wall_ms_per_call": 2.066196459,
+          "engine_latency": {
+            "samples": 100000,
+            "mean_ms": 1.8520534069999999,
+            "p50_ms": 1.5541,
+            "p95_ms": 3.4462,
+            "p99_ms": 4.6135
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 0.0124,
+              "engine_setup_ms": 1310.7054
+            }
+          ],
+          "peak_job_commit_bytes": 845123584,
+          "job_cpu_seconds": 204.65625,
+          "job_cpu_cores_average": 0.9904975352588192,
+          "job_cpu_pct_logical_capacity": 8.254146127156828,
+          "resource_note": null,
+          "audit_bytes": 217476564,
+          "summary": {
+            "passed": 5023,
+            "failed": 80000,
+            "needs_review": 14977,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100000
+          },
+          "measurement_process_wall_seconds": 207.2970357,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        },
+        {
+          "workers": 4,
+          "batch_size": 128,
+          "wall_seconds": 90.1215134,
+          "calls_per_second": 1109.6129683947363,
+          "wall_ms_per_call": 0.901215134,
+          "engine_latency": {
+            "samples": 100000,
+            "mean_ms": 2.59077171,
+            "p50_ms": 2.6138,
+            "p95_ms": 3.6132,
+            "p99_ms": 4.7682
+          },
+          "initialization": [
+            {
+              "start_offset_ms": 532.3228,
+              "engine_setup_ms": 1488.3626
+            },
+            {
+              "start_offset_ms": 1522.442,
+              "engine_setup_ms": 1594.7359
+            },
+            {
+              "start_offset_ms": 1004.4971,
+              "engine_setup_ms": 1527.0772
+            },
+            {
+              "start_offset_ms": 2091.634,
+              "engine_setup_ms": 1632.013
+            }
+          ],
+          "peak_job_commit_bytes": 414916608,
+          "job_cpu_seconds": 337.828125,
+          "job_cpu_cores_average": 3.74858468588478,
+          "job_cpu_pct_logical_capacity": 31.238205715706506,
+          "resource_note": null,
+          "audit_bytes": 217476564,
+          "summary": {
+            "passed": 5023,
+            "failed": 80000,
+            "needs_review": 14977,
+            "partial_coverage": 0,
+            "invalid_records": 0,
+            "evaluator_errors": 0,
+            "completed": true,
+            "audited": 100000
+          },
+          "measurement_process_wall_seconds": 90.7727349,
+          "mode": "hybrid",
+          "ordered_equivalence": true
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "deterministic": [
+      {
+        "function": "audit.py:46:audit_stream",
+        "calls": 1,
+        "self_seconds": 0.009253,
+        "cumulative_seconds": 0.8488498000000001
+      },
+      {
+        "function": "audit.py:61:<genexpr>",
+        "calls": 1001,
+        "self_seconds": 0.0016849,
+        "cumulative_seconds": 0.8135956000000001
+      },
+      {
+        "function": "run_scale.py:43:audit",
+        "calls": 1000,
+        "self_seconds": 0.0060144000000000005,
+        "cumulative_seconds": 0.6323118000000001
+      },
+      {
+        "function": "engine.py:102:audit",
+        "calls": 1000,
+        "self_seconds": 0.0391926,
+        "cumulative_seconds": 0.6244496
+      },
+      {
+        "function": "engine.py:110:<genexpr>",
+        "calls": 9300,
+        "self_seconds": 0.0045655,
+        "cumulative_seconds": 0.30819610000000003
+      },
+      {
+        "function": "normalization.py:46:parse_text",
+        "calls": 8300,
+        "self_seconds": 0.05842410000000001,
+        "cumulative_seconds": 0.30363060000000003
+      },
+      {
+        "function": "jsonl.py:84:read_transcripts",
+        "calls": 1001,
+        "self_seconds": 0.0040291,
+        "cumulative_seconds": 0.179463
+      },
+      {
+        "function": "normalization.py:37:_canonical",
+        "calls": 8300,
+        "self_seconds": 0.010925500000000001,
+        "cumulative_seconds": 0.17619200000000002
+      },
+      {
+        "function": "jsonl.py:62:_parse_record",
+        "calls": 1000,
+        "self_seconds": 0.0046573000000000005,
+        "cumulative_seconds": 0.1664267
+      },
+      {
+        "function": "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+        "calls": 5300,
+        "self_seconds": 0.0693449,
+        "cumulative_seconds": 0.1493491
+      },
+      {
+        "function": "~:0:<method 'join' of 'str' objects>",
+        "calls": 9400,
+        "self_seconds": 0.044295100000000004,
+        "cumulative_seconds": 0.1444462
+      },
+      {
+        "function": "normalization.py:84:occurrences",
+        "calls": 36434,
+        "self_seconds": 0.1214925,
+        "cumulative_seconds": 0.13972320000000002
+      },
+      {
+        "function": "rules.py:125:_evaluate_text",
+        "calls": 3000,
+        "self_seconds": 0.019962,
+        "cumulative_seconds": 0.1258342
+      },
+      {
+        "function": "main.py:677:model_validate",
+        "calls": 1000,
+        "self_seconds": 0.0007644,
+        "cumulative_seconds": 0.12095620000000001
+      },
+      {
+        "function": "normalization.py:39:<genexpr>",
+        "calls": 310509,
+        "self_seconds": 0.067607,
+        "cumulative_seconds": 0.09922220000000001
+      },
+      {
+        "function": "normalization.py:95:contains",
+        "calls": 15178,
+        "self_seconds": 0.0061733000000000005,
+        "cumulative_seconds": 0.0557792
+      },
+      {
+        "function": "transcript.py:93:validate_timeline",
+        "calls": 1000,
+        "self_seconds": 0.0292793,
+        "cumulative_seconds": 0.0550811
+      },
+      {
+        "function": "~:0:<built-in method builtins.next>",
+        "calls": 15178,
+        "self_seconds": 0.0045392,
+        "cumulative_seconds": 0.0494334
+      },
+      {
+        "function": "rules.py:171:inappropriate_communication",
+        "calls": 1000,
+        "self_seconds": 0.0006775,
+        "cumulative_seconds": 0.0461663
+      },
+      {
+        "function": "~:0:<method 'findall' of 're.Pattern' objects>",
+        "calls": 16600,
+        "self_seconds": 0.042066,
+        "cumulative_seconds": 0.042066
+      },
+      {
+        "function": "rules.py:156:financial_guarantee",
+        "calls": 1000,
+        "self_seconds": 0.0009465000000000001,
+        "cumulative_seconds": 0.041163200000000004
+      },
+      {
+        "function": "rules.py:175:policy_override",
+        "calls": 1000,
+        "self_seconds": 0.0007103000000000001,
+        "cumulative_seconds": 0.040839
+      },
+      {
+        "function": "__init__.py:299:loads",
+        "calls": 1000,
+        "self_seconds": 0.0034284000000000003,
+        "cumulative_seconds": 0.037571900000000005
+      },
+      {
+        "function": "engine.py:111:<genexpr>",
+        "calls": 1100,
+        "self_seconds": 0.0029759,
+        "cumulative_seconds": 0.0338687
+      },
+      {
+        "function": "~:0:<built-in method unicodedata.category>",
+        "calls": 302209,
+        "self_seconds": 0.0316152,
+        "cumulative_seconds": 0.0316152
+      },
+      {
+        "function": "main.py:240:__init__",
+        "calls": 4300,
+        "self_seconds": 0.0023421,
+        "cumulative_seconds": 0.031499400000000004
+      },
+      {
+        "function": "decoder.py:332:decode",
+        "calls": 1000,
+        "self_seconds": 0.0022485,
+        "cumulative_seconds": 0.0304478
+      },
+      {
+        "function": "decoder.py:343:raw_decode",
+        "calls": 1000,
+        "self_seconds": 0.0189518,
+        "cumulative_seconds": 0.0260054
+      },
+      {
+        "function": "rules.py:190:evidence_quality",
+        "calls": 1000,
+        "self_seconds": 0.0057545,
+        "cumulative_seconds": 0.025341600000000002
+      },
+      {
+        "function": "~:0:<built-in method builtins.len>",
+        "calls": 243538,
+        "self_seconds": 0.0232497,
+        "cumulative_seconds": 0.0232497
+      },
+      {
+        "function": "main.py:481:model_dump_json",
+        "calls": 1000,
+        "self_seconds": 0.0012720000000000001,
+        "cumulative_seconds": 0.020459500000000002
+      },
+      {
+        "function": "~:0:<method 'translate' of 'str' objects>",
+        "calls": 8300,
+        "self_seconds": 0.019111700000000002,
+        "cumulative_seconds": 0.019111700000000002
+      },
+      {
+        "function": "~:0:<method 'to_json' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+        "calls": 1000,
+        "self_seconds": 0.0148643,
+        "cumulative_seconds": 0.018467900000000002
+      },
+      {
+        "function": "uuid.py:727:uuid5",
+        "calls": 1100,
+        "self_seconds": 0.0051703,
+        "cumulative_seconds": 0.0165052
+      },
+      {
+        "function": "transcript.py:47:require_datetime",
+        "calls": 15402,
+        "self_seconds": 0.010120200000000001,
+        "cumulative_seconds": 0.0155341
+      }
+    ],
+    "hybrid": [
+      {
+        "function": "audit.py:46:audit_stream",
+        "calls": 1,
+        "self_seconds": 0.0170777,
+        "cumulative_seconds": 3.6860898000000004
+      },
+      {
+        "function": "audit.py:61:<genexpr>",
+        "calls": 1001,
+        "self_seconds": 0.0024591,
+        "cumulative_seconds": 3.6174705
+      },
+      {
+        "function": "run_scale.py:43:audit",
+        "calls": 1000,
+        "self_seconds": 0.0102772,
+        "cumulative_seconds": 3.4148261000000004
+      },
+      {
+        "function": "engine.py:102:audit",
+        "calls": 1000,
+        "self_seconds": 0.050321300000000006,
+        "cumulative_seconds": 3.4018483
+      },
+      {
+        "function": "inference.py:9:evaluate_semantics",
+        "calls": 1000,
+        "self_seconds": 0.0163431,
+        "cumulative_seconds": 2.7120286
+      },
+      {
+        "function": "model.py:51:score",
+        "calls": 1000,
+        "self_seconds": 0.06337530000000001,
+        "cumulative_seconds": 2.6616187
+      },
+      {
+        "function": "model.py:30:feature_matrix",
+        "calls": 1000,
+        "self_seconds": 0.0136387,
+        "cumulative_seconds": 2.4782096
+      },
+      {
+        "function": "text.py:2111:transform",
+        "calls": 3000,
+        "self_seconds": 0.008789,
+        "cumulative_seconds": 2.0663847
+      },
+      {
+        "function": "text.py:1683:transform",
+        "calls": 3000,
+        "self_seconds": 0.0522007,
+        "cumulative_seconds": 1.1421095
+      },
+      {
+        "function": "text.py:1399:transform",
+        "calls": 3000,
+        "self_seconds": 0.008551000000000001,
+        "cumulative_seconds": 0.8454783
+      },
+      {
+        "function": "text.py:1247:_count_vocab",
+        "calls": 3000,
+        "self_seconds": 0.2093347,
+        "cumulative_seconds": 0.8328097000000001
+      },
+      {
+        "function": "_param_validation.py:187:wrapper",
+        "calls": 3000,
+        "self_seconds": 0.0378616,
+        "cumulative_seconds": 0.7477493000000001
+      },
+      {
+        "function": "validation.py:734:check_array",
+        "calls": 6000,
+        "self_seconds": 0.053762300000000006,
+        "cumulative_seconds": 0.44383140000000004
+      },
+      {
+        "function": "_compressed.py:30:__init__",
+        "calls": 8000,
+        "self_seconds": 0.0502989,
+        "cumulative_seconds": 0.39323030000000003
+      },
+      {
+        "function": "text.py:68:_analyze",
+        "calls": 16500,
+        "self_seconds": 0.0285736,
+        "cumulative_seconds": 0.3225712
+      },
+      {
+        "function": "engine.py:110:<genexpr>",
+        "calls": 9300,
+        "self_seconds": 0.0050803,
+        "cumulative_seconds": 0.2998557
+      },
+      {
+        "function": "normalization.py:46:parse_text",
+        "calls": 8300,
+        "self_seconds": 0.059320200000000003,
+        "cumulative_seconds": 0.2947754
+      },
+      {
+        "function": "validation.py:2845:validate_data",
+        "calls": 3000,
+        "self_seconds": 0.0170947,
+        "cumulative_seconds": 0.28858280000000003
+      },
+      {
+        "function": "_data.py:1902:normalize",
+        "calls": 3000,
+        "self_seconds": 0.034541100000000005,
+        "cumulative_seconds": 0.2604727
+      },
+      {
+        "function": "validation.py:534:_ensure_sparse_format",
+        "calls": 6000,
+        "self_seconds": 0.0214983,
+        "cumulative_seconds": 0.25525970000000003
+      },
+      {
+        "function": "validation.py:90:_assert_all_finite",
+        "calls": 6000,
+        "self_seconds": 0.0640015,
+        "cumulative_seconds": 0.22646460000000002
+      },
+      {
+        "function": "_base.py:773:_matmul_dispatch",
+        "calls": 4000,
+        "self_seconds": 0.006469600000000001,
+        "cumulative_seconds": 0.2254199
+      },
+      {
+        "function": "_construct.py:757:hstack",
+        "calls": 1000,
+        "self_seconds": 0.004247600000000001,
+        "cumulative_seconds": 0.20736580000000002
+      },
+      {
+        "function": "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+        "calls": 22646,
+        "self_seconds": 0.12228190000000001,
+        "cumulative_seconds": 0.2048701
+      },
+      {
+        "function": "jsonl.py:84:read_transcripts",
+        "calls": 1001,
+        "self_seconds": 0.0046579,
+        "cumulative_seconds": 0.2000616
+      },
+      {
+        "function": "_construct.py:962:_block",
+        "calls": 1000,
+        "self_seconds": 0.007704000000000001,
+        "cumulative_seconds": 0.19302740000000002
+      },
+      {
+        "function": "_matrix.py:44:__mul__",
+        "calls": 3000,
+        "self_seconds": 0.0018573,
+        "cumulative_seconds": 0.1900415
+      },
+      {
+        "function": "jsonl.py:62:_parse_record",
+        "calls": 1000,
+        "self_seconds": 0.0060688,
+        "cumulative_seconds": 0.1851751
+      },
+      {
+        "function": "text.py:291:_char_wb_ngrams",
+        "calls": 5500,
+        "self_seconds": 0.12227650000000001,
+        "cumulative_seconds": 0.18406340000000002
+      },
+      {
+        "function": "_data.py:134:_mul_scalar",
+        "calls": 3000,
+        "self_seconds": 0.009525,
+        "cumulative_seconds": 0.1774851
+      },
+      {
+        "function": "_compressed.py:1166:_with_data",
+        "calls": 3000,
+        "self_seconds": 0.0088794,
+        "cumulative_seconds": 0.1679601
+      },
+      {
+        "function": "normalization.py:37:_canonical",
+        "calls": 8300,
+        "self_seconds": 0.0118191,
+        "cumulative_seconds": 0.16773310000000002
+      },
+      {
+        "function": "inspect.py:3339:signature",
+        "calls": 3000,
+        "self_seconds": 0.0032455,
+        "cumulative_seconds": 0.16546950000000002
+      },
+      {
+        "function": "inspect.py:3077:from_callable",
+        "calls": 3000,
+        "self_seconds": 0.0032516000000000003,
+        "cumulative_seconds": 0.162224
+      },
+      {
+        "function": "inspect.py:2497:_signature_from_callable",
+        "calls": 3000,
+        "self_seconds": 0.021840400000000003,
+        "cumulative_seconds": 0.1589724
+      }
+    ]
+  },
+  "audited_code_commit": "33ee73b",
+  "native_thread_probe": {
+    "calls": 1000,
+    "seed": 42,
+    "runs": 3,
+    "equivalent": true,
+    "native_variables": [
+      "OPENBLAS_NUM_THREADS",
+      "OMP_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "BLIS_NUM_THREADS"
+    ],
+    "measurements": {
+      "inherited_environment": [
+        {
+          "wall_seconds": 3.6079954,
+          "peak_job_commit_bytes": 827813888,
+          "job_cpu_seconds": 3.171875,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0106,
+              "engine_setup_ms": 1339.4023
+            }
+          ]
+        },
+        {
+          "wall_seconds": 3.1632055,
+          "peak_job_commit_bytes": 827420672,
+          "job_cpu_seconds": 2.8125,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0087,
+              "engine_setup_ms": 1301.1049
+            }
+          ]
+        },
+        {
+          "wall_seconds": 3.1277298,
+          "peak_job_commit_bytes": 827580416,
+          "job_cpu_seconds": 2.796875,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0131,
+              "engine_setup_ms": 1312.1025
+            }
+          ]
+        }
+      ],
+      "native_threads_1": [
+        {
+          "wall_seconds": 3.2793686,
+          "peak_job_commit_bytes": 85626880,
+          "job_cpu_seconds": 2.875,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0076,
+              "engine_setup_ms": 1291.8941
+            }
+          ]
+        },
+        {
+          "wall_seconds": 3.3328332,
+          "peak_job_commit_bytes": 85626880,
+          "job_cpu_seconds": 2.9375,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0141,
+              "engine_setup_ms": 1281.1673
+            }
+          ]
+        },
+        {
+          "wall_seconds": 3.1805977,
+          "peak_job_commit_bytes": 85479424,
+          "job_cpu_seconds": 2.828125,
+          "initialization": [
+            {
+              "start_offset_ms": 0.0072,
+              "engine_setup_ms": 1279.993
+            }
+          ]
+        }
+      ]
+    },
+    "medians": {
+      "inherited_environment": {
+        "wall_seconds": 3.1632055,
+        "peak_job_commit_bytes": 827580416,
+        "job_cpu_seconds": 2.8125
+      },
+      "native_threads_1": {
+        "wall_seconds": 3.2793686,
+        "peak_job_commit_bytes": 85626880,
+        "job_cpu_seconds": 2.875
+      }
+    }
+  },
+  "docker": {
+    "docker_server_version": "29.1.3",
+    "initial_cache_enabled_seconds": 116.8124177,
+    "warm_cached_build_seconds": 1.2015543,
+    "clean_build_measured": false,
+    "network": "none",
+    "sample_mode": "hybrid",
+    "sample_wall_seconds": 2.3641179,
+    "sample_limit_seconds": 180,
+    "summary": {
+      "passed": 2,
+      "failed": 80,
+      "needs_review": 18,
+      "partial_coverage": 0,
+      "invalid_records": 0,
+      "evaluator_errors": 0,
+      "completed": true,
+      "audited": 100
+    }
+  },
+  "projection_unmeasured": {
+    "calls": 1000000,
+    "daily_target_calls_per_second": 1.1574074074074074,
+    "million_daily_calls_per_second": 11.574074074074074,
+    "synthetic_input_bytes": 2200990240,
+    "python_seen_set_object_sizes": {
+      "100000": {
+        "set_table_bytes": 4194520,
+        "uuid_and_int_object_bytes": 10800000,
+        "estimated_total_bytes": 14994520
+      },
+      "1000000": {
+        "set_table_bytes": 33554648,
+        "uuid_and_int_object_bytes": 108000000,
+        "estimated_total_bytes": 141554648
+      }
+    },
+    "additional_seen_set_bytes": 126560128,
+    "deterministic": {
+      "workers": 4,
+      "batch_size": 128,
+      "wall_seconds_at_measured_rate": 386.717795,
+      "audit_bytes": 742811450,
+      "estimated_peak_commit_bytes": 296798080
+    },
+    "hybrid": {
+      "workers": 4,
+      "batch_size": 128,
+      "wall_seconds_at_measured_rate": 901.215134,
+      "audit_bytes": 2174765640,
+      "estimated_peak_commit_bytes": 541476736
+    }
+  }
+}

@@ -50,3 +50,11 @@
 - Codex authored 51 fictional calls and separate labels, froze the three evaluation inputs by SHA-256, and scored policy 1.1.0 before changing the engine. The labels and existing semantic model stayed fixed for the 1.2.0 run.
 - The baseline produced three contextual false findings and missed two direct assertions after unrelated negation. It also passed two calls with ambiguous opening boundaries. Codex added clause-scope and event-boundary checks. The first focused run caught an overly broad reporting guard on a pricing use of “quote.” Narrowing the guard preserved the subsequent assertion, and the focused rerun passed 57 cases.
 - The full suite passed 129 cases. The original sample preserved its status counts and hybrid evidence positions and review reasons. The same frozen adversarial set still had six unsafe deterministic passes and five unsafe hybrid passes. No bulk benchmark or Docker rebuild was performed.
+
+## 2026-12-04 — Full-scale performance
+
+- Codex added the seeded scale runner, ordered equivalence checks, per-call timing, and Windows process-tree resource accounting. The runner screened small workloads before the 100,000-call comparison. All tested configurations matched their sequential references and returned every accepted call.
+- The hybrid profile identified TF-IDF transformations as the largest measured engine cost. Four workers with batches of 128 were the fastest screened large configuration. A separate thread-cap probe reduced sequential model memory commitment with a small wall-time cost. No production evaluator or model changes were made.
+- The initial Docker status probe could not open the engine pipe inside the sandbox. The approved retry accessed the running engine. Bulk transcripts, labels, and audit logs were temporary and were cleaned up after measurement.
+- The offline 100-call hybrid container run finished in 2.36 seconds. Codex recorded a 116.81-second cache-enabled initial build and a 1.20-second warm-cache repeat. No clean-build timing was performed.
+- The single full suite passed 135 tests, including the new equivalence and latency-aggregation coverage. Dependency, smoke, and whitespace checks passed. The raw measurements and explicitly labeled projections are saved in `benchmarks/results-step8.json`.

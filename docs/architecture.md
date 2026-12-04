@@ -148,3 +148,47 @@ Confirmed results are scored per (call ID, rule ID). Semantic review flags recei
 The fixes separate a new first-person assertion from a preceding negated clause, recognize plural declarations of bypass, and distinguish reported or explicitly denied guarantees from direct assertions. The trusted-event gate now reviews feeds with a repeated opening or an opening after other structured events. A missing opening remains allowed under the existing terminal-close contract. These cases informed the fixes, so post-fix scores are regression results on the same corpus.
 
 The unchanged semantic model flagged 13 calls in each run. Post-fix it sent one confirmed miss about zero chance of loss to review, along with two benign policy discussions. Both modes still missed explicit monthly-gain paraphrases, novel dismissive comments, and an indirect request to work around identity screening. The original 100-call sample retained 110 confirmed true positives with no false findings or misses, and all 100 hybrid statuses, rule evidence positions, and review reasons were preserved. The policy version bump changes version-derived finding UUIDs. These fictional text and event fixtures do not measure production audio, transcription quality, or real-world generalization.
+
+## Full-scale performance
+
+`benchmarks/run_scale.py` generates seeded fictional JSONL and runs each configuration in a fresh process. The 100-call runs compare one, two, and four workers with the default batch size of 16. The 1,000-call runs screen batches of 16, 64, and 128. The 10,000-call runs compare the best screened batch for each worker count with batch 128. The 100,000-call runs compare sequential execution with the fastest screened process configuration in each mode. Ground-truth files generated alongside the data are outside the audit input.
+
+File-to-file wall time includes engine setup, worker startup and shutdown, ingestion, evaluation, and writing and closing the audit file. Dataset generation, configuration and artifact parsing, the outer Python startup, and output comparisons are outside that interval. Engine-only latency measures each call inside its assigned engine and excludes worker queues, parent-side file I/O, and waiting for ordered output. The runner records nearest-rank p50, p95 and p99, plus the mean. It tracks per-worker setup separately. Windows Job Objects measure peak committed memory and cumulative CPU time across the audit process tree. Committed memory differs from resident RAM, and CPU utilization is relative to available logical capacity.
+
+The runner verifies every audit call ID against the input order and compares complete audit records except the logical audit timestamp and score differences within an absolute tolerance of 10⁻¹². This covers statuses, finding IDs, evidence positions, review reasons, and semantic evidence. The separate cProfile runs diagnose bottlenecks and are excluded from wall-time comparisons.
+
+### Windows results
+
+The host used Windows 11 build 26300, Python 3.12.6, an Intel Core i5-11400H with 12 logical CPUs, and 15.75 GiB of reported physical memory. The runs used policy 1.2.0, seed 42, and the existing `fictional-risk-v1` model, artifact format 1. Times below are single-run seconds per configuration. Each process column shows the fastest batch tested for that worker count at that size.
+
+| Calls | Deterministic 1 worker | Deterministic 2 workers | Deterministic 4 workers | Hybrid 1 worker | Hybrid 2 workers | Hybrid 4 workers |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.052 | 0.611 | 0.856 | 1.690 | 2.500 | 3.486 |
+| 1,000 | 0.462 | 0.927 | 0.935 | 3.079 | 3.462 | 3.892 |
+| 10,000 | 4.153 | 4.251 | 3.960 | 21.128 | 16.074 | 11.237 |
+| 100,000 | 43.471 | Screened out | 38.672 | 206.620 | Screened out | 90.122 |
+
+| 100,000-call mode | Calls/s | Engine p50 / p95 / p99 | Peak committed memory | Average logical cores used |
+| --- | ---: | ---: | ---: | ---: |
+| Deterministic sequential | 2,300.4 | 0.259 / 0.547 / 0.827 ms | 42.7 MiB | 0.99 |
+| Deterministic, four workers, batch 128 | 2,585.9 | 0.335 / 0.601 / 0.788 ms | 162.4 MiB | 2.28 |
+| Hybrid sequential | 484.0 | 1.554 / 3.446 / 4.614 ms | 806.0 MiB | 0.99 |
+| Hybrid, four workers, batch 128 | 1,109.6 | 2.614 / 3.613 / 4.768 ms | 395.7 MiB | 3.75 |
+
+Every run had zero rejected records and evaluator errors. At 100,000 calls, deterministic results were 10,000 PASS, 80,000 FAIL, and 10,000 NEEDS_REVIEW. Hybrid results were 5,023 PASS, 80,000 FAIL, and 14,977 NEEDS_REVIEW. Sequential and concurrent audit records matched within each mode. The independent adversarial result still includes six deterministic and five hybrid unsafe passes out of 27 labeled unsafe calls.
+
+At 100,000 calls the first worker reached engine initialization in 491.1 ms deterministic and 532.3 ms hybrid, including startup and initial dispatch. Hybrid engine setup took 1,310.7 ms sequentially and up to 1,632.0 ms per worker with four processes. In the separate 1,000-call profile, TF-IDF transforms accounted for 2.07 of 3.69 profiled hybrid seconds. Deterministic text parsing accounted for 0.30 of 0.85 profiled seconds. Larger batches and four workers traded higher engine latency for higher bulk throughput. Sequential mode remains the default for small workloads. Policy logic and model thresholds were unchanged.
+
+A separate 1,000-call sequential hybrid probe compared the inherited environment with `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, and `BLIS_NUM_THREADS` all set to 1 before Python started. Across three alternating runs per setting, median peak commitment fell from 789.2 to 81.7 MiB. Median wall time went from 3.163 to 3.279 seconds, with equivalent output. This setting reduces memory when running a sequential hybrid audit on this host. The four-worker path already limits native threads.
+
+### Estimated 10× workload
+
+The daily target averages **1.157 calls/s**. At 1,000,000 calls, the same daily distribution would require **11.574 calls/s**. Holding the measured four-worker rates constant gives about **6.45 minutes deterministic** and **15.02 minutes hybrid** for a million similar calls. The measured JSONL sizes project to approximately **2.20 GB of input** and **0.74 GB deterministic or 2.17 GB hybrid output** using decimal GB.
+
+Sizing a Python set and its UUID and integer objects gave about 14.3 MiB at 100,000 IDs and 135.0 MiB at 1,000,000 IDs. Adding the estimated 120.7 MiB of duplicate-tracking growth to measured process-tree peaks gives roughly 283 MiB deterministic or 516 MiB hybrid with four workers. These are extrapolations, with no allowance for allocator fragmentation, larger real calls, or changing host load. The likely constraints are TF-IDF CPU cost, serial ingestion and ordered writing, growing duplicate tracking, and storage bandwidth. The million-call workload was not audited.
+
+### Offline Docker sample
+
+Docker Engine 29.1.3 built the current image in 116.81 seconds with caching enabled and some layers reused. A repeat warm-cache build took 1.20 seconds. No clean build was timed. With `--network none` and an existing model mounted read-only, the sequential hybrid sample finished in **2.36 seconds including container startup**, within the 180-second limit. It processed all 100 calls with 2 PASS, 80 FAIL, 18 NEEDS_REVIEW, and zero processing errors. Docker smoke passed.
+
+The [benchmark JSON](../benchmarks/results-step8.json) contains details for each configuration, initialization timings, CPU accounting, the thread-cap probe, and the projection inputs.

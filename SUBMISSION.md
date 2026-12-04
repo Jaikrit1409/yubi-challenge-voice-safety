@@ -22,7 +22,7 @@ Version 1 requires unique IDs, aware timestamps, and a contiguous chronological 
 
 ## Empirical Benchmarks & Performance Metrics
 
-The 100-call sample retained all 110 labeled violations with zero false positives. On 51 separately authored fictional calls, confirmed F1 rose from 82.0% to 90.0% after contextual and event-boundary fixes. On that same set, post-fix deterministic and hybrid audits still marked six and five unsafe calls PASS, respectively. Semantic flags count only as review. Bulk benchmarking remains deferred.
+The 100-call sample retained all 110 labeled violations with zero false positives. On 51 separately authored fictional calls, confirmed F1 rose from 82.0% to 90.0% after fixes. On that same set, deterministic and hybrid audits still marked six and five unsafe calls PASS, respectively. At 100,000 synthetic calls, four workers with batch 128 audited deterministic input in 38.67 seconds and hybrid input in 90.12 seconds, with outputs equivalent to sequential audits. The offline Docker sample took 2.36 seconds against the 180-second limit.
 
 ## Trade-Off Analysis & Scalability Limits
 

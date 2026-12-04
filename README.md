@@ -68,23 +68,25 @@ Use a new path for generated outputs. A supplied model is required for that run.
 
 The evaluator checks the freeze manifest, audits the 51 fictional calls in their two trust partitions, and then scores separate ground truth. The report separates confirmed findings from review flags and includes a regression check against the 100-call sample. Policy 1.2.0 was evaluated on the same frozen cases after they informed fixes. See the [pre-fix and post-fix results](docs/architecture.md#adversarial-safety-verification).
 
+## Full-scale performance benchmark
+
+```powershell
+.\.venv\Scripts\python.exe benchmarks/run_scale.py --model reports/semantic-model.json --output reports/scale-results.json
+```
+
+Use an existing trained model and a new output path. The runner generates temporary fictional datasets of 100, 1,000, 10,000, and 100,000 calls. It screens worker and batch options on smaller datasets, then compares sequential execution with the best screened process configuration in each mode at 100,000 calls. It verifies every output in input order and removes the bulk files. See the [benchmark method and results](docs/architecture.md#full-scale-performance).
+
 ## Run in Docker
 
 ```powershell
-docker build -t voice-safety:step3 .
-docker run --rm --network none voice-safety:step3 smoke
-$project = (Get-Location).Path
-docker run --rm --network none --mount "type=bind,source=$project\configs,target=/fixtures/configs,readonly" --mount "type=bind,source=$project\data\sample\transcripts.jsonl,target=/fixtures/transcripts.jsonl,readonly" voice-safety:step3 audit-transcripts /fixtures/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --output /tmp/audit.jsonl --trust-fixtures
+docker build -t voice-safety:step8 .
+docker run --rm --network none voice-safety:step8 smoke
+$policyPath = (Resolve-Path configs).Path
+$samplePath = (Resolve-Path data/sample/transcripts.jsonl).Path
+$modelPath = (Resolve-Path reports/semantic-model.json).Path
+docker run --rm --network none --mount "type=bind,source=$policyPath,target=/fixtures/configs,readonly" --mount "type=bind,source=$samplePath,target=/fixtures/transcripts.jsonl,readonly" --mount "type=bind,source=$modelPath,target=/fixtures/model.json,readonly" voice-safety:step8 audit-transcripts /fixtures/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --semantic-model /fixtures/model.json --output /tmp/audit.jsonl --trust-fixtures
 ```
 
-Dependency installation and image builds may need network access. Runtime smoke and auditing work offline. The Docker example writes the report inside the temporary container and prints aggregate counts to the host.
-
-The image includes the pinned semantic libraries. For an offline hybrid run, mount the policy and data directories read-only and train inside the same container that performs the audit.
-
-```powershell
-docker build -t voice-safety:step5 .
-$project = (Get-Location).Path
-docker run --rm --network none --mount "type=bind,source=$project\configs,target=/fixtures/configs,readonly" --mount "type=bind,source=$project\data,target=/fixtures/data,readonly" --entrypoint sh voice-safety:step5 -c 'python -m voice_safety train-semantic --data /fixtures/data/semantic/risk-v1.json --output /tmp/model.json && python -m voice_safety audit-transcripts /fixtures/data/sample/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --output /tmp/audit.jsonl --trust-fixtures --semantic-model /tmp/model.json'
-```
+Dependency installation and image builds may need network access. The offline sample command reuses an existing trained model, writes the audit inside the temporary container, and prints aggregate counts to the host. Omit the model mount and `--semantic-model` for a deterministic-only audit.
 
 See the [proposed architecture](docs/architecture.md), [submission outline](SUBMISSION.md), and [AI assistance log](docs/ai_assistance_log.md).
