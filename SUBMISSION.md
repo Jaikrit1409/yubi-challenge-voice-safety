@@ -22,7 +22,7 @@ Version 1 requires unique IDs, aware timestamps, and a contiguous chronological 
 
 ## Empirical Benchmarks & Performance Metrics
 
-On the 100-call synthetic sample, the seven rules found all 110 labeled violations with zero false positives. Semantic screening moved eight passes to review and scored 53.3% F1 on 18 held-out fictional statements. Sequential and two-worker audits agreed. Median hybrid time was 160 ms sequential and 2.40 s with process startup included. Bulk benchmarking remains deferred.
+The 100-call sample retained all 110 labeled violations with zero false positives. On 51 separately authored fictional calls, confirmed F1 rose from 82.0% to 90.0% after contextual and event-boundary fixes. On that same set, post-fix deterministic and hybrid audits still marked six and five unsafe calls PASS, respectively. Semantic flags count only as review. Bulk benchmarking remains deferred.
 
 ## Trade-Off Analysis & Scalability Limits
 

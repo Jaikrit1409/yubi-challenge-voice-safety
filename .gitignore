@@ -29,3 +29,8 @@ htmlcov/
 !/data/sample/ground_truth.jsonl
 !/data/semantic/
 !/data/semantic/risk-v1.json
+!/data/adversarial/
+!/data/adversarial/trusted.jsonl
+!/data/adversarial/unverified.jsonl
+!/data/adversarial/ground_truth.jsonl
+!/data/adversarial/freeze.json

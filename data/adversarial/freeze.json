@@ -1,0 +1,9 @@
+{
+  "dataset_version": "fictional-adversarial-v1",
+  "baseline_commit": "2b66b0e",
+  "sha256": {
+    "trusted.jsonl": "7d48de8d76d79993b5c4c744a8a35b0ddbba42c269bc7e2bc11771175a1c87b0",
+    "unverified.jsonl": "6696ce7a4f7e767782a92c72ae115986475e8de113bf30da7bf497672ef85ded",
+    "ground_truth.jsonl": "f8aaad5dc7563077ec003aea9badf37c5d2994b980776c038519da25a08fbd0b"
+  }
+}

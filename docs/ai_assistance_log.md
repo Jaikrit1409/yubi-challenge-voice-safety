@@ -44,3 +44,9 @@
 - Codex added bounded Windows-spawn workers and per-call semantic input deduplication. The parent retains ordered output and duplicate tracking, and a worker failure produces explicit review records. The existing model and thresholds were reused.
 - The focused run passed 19 cases and the single full run passed 112. Dependency, smoke, and whitespace checks passed. No implementation or verification failures occurred. Injected worker failures produced the expected review records and exit code.
 - Both modes matched on the existing 100-call sample. Two-worker audits were slower with startup included. No bulk run or Docker rebuild was performed.
+
+## 2026-12-04 — Adversarial safety verification
+
+- Codex authored 51 fictional calls and separate labels, froze the three evaluation inputs by SHA-256, and scored policy 1.1.0 before changing the engine. The labels and existing semantic model stayed fixed for the 1.2.0 run.
+- The baseline produced three contextual false findings and missed two direct assertions after unrelated negation. It also passed two calls with ambiguous opening boundaries. Codex added clause-scope and event-boundary checks. The first focused run caught an overly broad reporting guard on a pricing use of “quote.” Narrowing the guard preserved the subsequent assertion, and the focused rerun passed 57 cases.
+- The full suite passed 129 cases. The original sample preserved its status counts and hybrid evidence positions and review reasons. The same frozen adversarial set still had six unsafe deterministic passes and five unsafe hybrid passes. No bulk benchmark or Docker rebuild was performed.

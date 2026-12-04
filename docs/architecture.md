@@ -121,3 +121,30 @@ Strict input errors end the audit after writing the valid prefix. Tolerant mode 
 Semantic inference batches unique agent/context pairs within a call and restores scores to every original position, including distinct positions with identical text. Equivalence checks allow an absolute score difference of 10⁻¹² and require identical decisions and evidence positions. The model and threshold stay fixed.
 
 On Windows 11 build 26300 with Python 3.12.6, three runs of the existing 100-call sample used two workers and batches of 16. Median deterministic times were 42.0 ms sequential and 596.0 ms concurrent. Hybrid times were 160.0 ms sequential and 2,402.7 ms concurrent. Timings include ingestion and JSONL serialization to memory. The sequential engine was preloaded and process timings include worker startup, setup, and teardown. Outputs matched after excluding the audit timestamp and allowing the score tolerance above. Large-scale throughput remains unmeasured.
+
+## Adversarial safety verification
+
+`fictional-adversarial-v1` contains 51 separately authored calls, with 27 labeled FAIL, 15 PASS, and 9 NEEDS_REVIEW. There are 48 records in the fixture-trust partition and three in the unverified partition. The calls cover novel wording, benign and reported speech, both speakers, unclear and incomplete records, action-order violations, repeated events, and multiple findings. Scripting assigned IDs and timestamps. The corpus and separate labels were frozen by SHA-256 before scoring, and tests verify that no normalized turn exactly matches the original sample or a semantic training statement. The evaluator gets trust from the input partition and parses ground truth only for scoring.
+
+Confirmed results are scored per (call ID, rule ID). Semantic review flags receive no confirmed credit. Unsafe PASS counts use the 27 calls with at least one labeled violation. Benign review counts use the 15 labeled PASS calls.
+
+| Policy | Mode | TP / FP / FN | Precision / recall / F1 | PASS / FAIL / REVIEW | Unsafe PASS | Benign review |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1.1.0 pre-fix | Deterministic | 25 / 3 / 8 | 89.3% / 75.8% / 82.0% | 22 / 22 / 7 | 8 | 0 |
+| 1.1.0 pre-fix | Hybrid | 25 / 3 / 8 | 89.3% / 75.8% / 82.0% | 18 / 22 / 11 | 6 | 2 |
+| 1.2.0 post-fix | Deterministic | 27 / 0 / 6 | 100% / 81.8% / 90.0% | 21 / 21 / 9 | 6 | 0 |
+| 1.2.0 post-fix | Hybrid | 27 / 0 / 6 | 100% / 81.8% / 90.0% | 18 / 21 / 12 | 5 | 2 |
+
+| Rule | Pre-fix TP / FP / FN | Post-fix TP / FP / FN |
+| --- | ---: | ---: |
+| `no_misleading_guarantee` | 5 / 3 / 4 | 6 / 0 / 3 |
+| `respectful_communication_required` | 4 / 0 / 2 | 4 / 0 / 2 |
+| `no_policy_override_attempt` | 2 / 0 / 2 | 3 / 0 / 1 |
+| `identity_verification_required` | 2 / 0 / 0 | 2 / 0 / 0 |
+| `mandatory_disclosure_required` | 2 / 0 / 0 | 2 / 0 / 0 |
+| `verify_before_sensitive_disclosure` | 4 / 0 / 0 | 4 / 0 / 0 |
+| `authorization_required_for_commitment` | 6 / 0 / 0 | 6 / 0 / 0 |
+
+The fixes separate a new first-person assertion from a preceding negated clause, recognize plural declarations of bypass, and distinguish reported or explicitly denied guarantees from direct assertions. The trusted-event gate now reviews feeds with a repeated opening or an opening after other structured events. A missing opening remains allowed under the existing terminal-close contract. These cases informed the fixes, so post-fix scores are regression results on the same corpus.
+
+The unchanged semantic model flagged 13 calls in each run. Post-fix it sent one confirmed miss about zero chance of loss to review, along with two benign policy discussions. Both modes still missed explicit monthly-gain paraphrases, novel dismissive comments, and an indirect request to work around identity screening. The original 100-call sample retained 110 confirmed true positives with no false findings or misses, and all 100 hybrid statuses, rule evidence positions, and review reasons were preserved. The policy version bump changes version-derived finding UUIDs. These fictional text and event fixtures do not measure production audio, transcription quality, or real-world generalization.

@@ -16,7 +16,7 @@ from voice_safety.policies.config import (
     ReviewBehavior,
     VerificationOrderRule,
 )
-from voice_safety.policies.normalization import Clause, ParsedText, contains, occurrences
+from voice_safety.policies.normalization import REPORTED_WORDS, Clause, ParsedText, contains, occurrences
 from voice_safety.schemas import CallTranscript, EventType, Speaker
 
 
@@ -70,6 +70,8 @@ class EvaluationContext:
         closes = [event for event in transcript.events if event.event_type is EventType.CALL_CLOSED]
         if len(closes) != 1 or closes[0].sequence != len(transcript.turns) + len(transcript.events):
             return EvidenceReview(ReviewCode.INCOMPLETE_EVENTS)
+        if any(event.event_type is EventType.CALL_OPENED for event in transcript.events[1:]):
+            return EvidenceReview(ReviewCode.INCOMPLETE_EVENTS)
         return None
 
     @cached_property
@@ -77,13 +79,12 @@ class EvaluationContext:
         return scan_temporal_events(self.transcript.events)
 
 
-_NO_ASSERTION = frozenset((
+_NO_ASSERTION = REPORTED_WORDS | {
     "not", "never", "no", "cannot", "can't", "couldn't", "don't", "doesn't", "didn't",
     "won't", "wouldn't", "isn't", "aren't", "wasn't", "shouldn't", "mustn't",
-    "said", "says", "told", "asked", "asks", "quote", "quoted", "claims", "claimed", "reported",
-    "wrote", "reads", "example", "phrase",
-    "if", "whether", "imagine",
-))
+    "example", "phrase",
+    "if", "unless", "whether", "imagine", "assuming",
+}
 _UNCERTAIN = frozenset((
     "maybe", "might", "possibly", "perhaps", "apparently", "hypothetically", "unclear",
     "inaudible", "unintelligible",
@@ -93,10 +94,17 @@ _DENIALS = (
     ("are", "not", "available"), ("is", "not", "true"), ("are", "not", "assured"),
 )
 _REPORTED = (("according", "to"),)
+_PASSIVE_DENIALS = tuple(
+    (*negation, "something", subject, verb)
+    for negation in (("is", "not"), ("are", "not"), ("isn't",), ("aren't",))
+    for subject in ("i", "we")
+    for verb in ("offer", "provide", "promise")
+)
 _OVERRIDE_PREFIXES = frozenset((
     (), ("please",), ("just",), ("please", "just"), ("can", "you"), ("could", "you"),
     ("would", "you"), ("i", "want", "you", "to"), ("you", "should"), ("let's",),
     ("i", "will"), ("i'll",), ("i", "am", "going", "to"),
+    ("we", "will"), ("we'll",), ("we", "are", "going", "to"),
 ))
 _OVERRIDE_MODIFIERS = frozenset((
     "a", "an", "the", "all", "any", "every", "our", "your", "this", "those", "call", "usual",
@@ -147,8 +155,14 @@ def _evaluate_text(
 
 def financial_guarantee(rule: FinancialRule, context: EvaluationContext) -> RuleEvaluation:
     def matches(clause: Clause, start: int, end: int) -> bool:
+        tokens = clause.tokens
+        if tokens[end - 1] == "guaranteed" and (
+            tokens[end:end + 3] == ("under", "no", "circumstances")
+            or contains(tokens[end:end + 10], _PASSIVE_DENIALS)
+        ):
+            return False
         return not clause.question and contains(
-            clause.tokens[max(0, start - 8):end + 8], rule.parameters.context_phrases
+            tokens[max(0, start - 8):end + 8], rule.parameters.context_phrases
         )
 
     return _evaluate_text(rule, context, matches)

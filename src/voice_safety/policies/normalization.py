@@ -7,11 +7,17 @@ from dataclasses import dataclass
 
 MAX_TURN_CHARS = 4096
 _WORD = r"[^\W_]+(?:'[^\W_]+)*"
-_TOKENS = re.compile(_WORD + r"""|["'.!?;\n]""")
+_TOKENS = re.compile(_WORD + r"""|["'.,!?;\n]""")
 _WORDS = re.compile(_WORD)
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "«": '"', "»": '"'})
 _BREAKS = frozenset((".", "!", "?", ";", "\n"))
 _CONTRAST = frozenset(("but", "however", "whereas"))
+REPORTED_WORDS = frozenset((
+    "said", "says", "told", "asked", "asks", "quote", "quoted", "claims", "claimed", "reported",
+    "wrote", "reads", "mentioned", "mentions", "described",
+))
+_UNSPLIT = (REPORTED_WORDS - {"quote"}) | {"if", "unless", "whether", "imagine", "assuming"}
+_FIRST_PERSON = frozenset(("i", "we", "i'll", "we'll", "i'm", "we're", "i've", "we've"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,8 +51,8 @@ def parse_text(text: str) -> ParsedText:
     clauses = []
     tokens: list[str] = []
     quote = None
-    for match in _TOKENS.finditer(normalized):
-        token = match.group()
+    items = _TOKENS.findall(normalized)
+    for index, token in enumerate(items):
         if quote:
             if token == quote:
                 quote = None
@@ -58,6 +64,16 @@ def parse_text(text: str) -> ParsedText:
             if tokens:
                 clauses.append(Clause(tuple(tokens), question=token == "?"))
                 tokens.clear()
+        elif (
+            token == "and" and index > 0 and items[index - 1] == ","
+            and index + 1 < len(items) and items[index + 1] in _FIRST_PERSON
+            and tokens and not _UNSPLIT.intersection(tokens)
+        ):
+            # A first-person subject can begin a separate assertion.
+            clauses.append(Clause(tuple(tokens), question=False))
+            tokens.clear()
+        elif token == ",":
+            continue
         else:
             tokens.append(token)
     if tokens:

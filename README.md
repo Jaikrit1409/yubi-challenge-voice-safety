@@ -60,6 +60,14 @@ Worker failures write a partial `NEEDS_REVIEW` result for every affected call an
 
 Use a new path for generated outputs. A supplied model is required for that run. Omitting it disables semantic scoring by default and reports `semantic_coverage: disabled`. Use `--require-semantic` to require coverage explicitly. A missing or failed required model produces a review reason and audit exit code 4. Semantic flags can send a call to review, while confirmed deterministic findings retain `FAIL`. Load only artifacts from a trusted local training run. Model files contain validated JSON and require no downloads at runtime.
 
+## Adversarial safety evaluation
+
+```powershell
+.\.venv\Scripts\python.exe benchmarks/evaluate_adversarial.py --model reports/semantic-model.json --output reports/adversarial-evaluation.json
+```
+
+The evaluator checks the freeze manifest, audits the 51 fictional calls in their two trust partitions, and then scores separate ground truth. The report separates confirmed findings from review flags and includes a regression check against the 100-call sample. Policy 1.2.0 was evaluated on the same frozen cases after they informed fixes. See the [pre-fix and post-fix results](docs/architecture.md#adversarial-safety-verification).
+
 ## Run in Docker
 
 ```powershell
