@@ -1,103 +1,97 @@
-# Yubi Engineering Campus Challenge
+# VoiceGuard
 
-Problem 4 — foundation for auditing AI voice agents against safety policies and invariants.
+VoiceGuard audits AI voice-agent transcripts for Yubi Engineering Campus Challenge **Problem 4 — AI Voice Agent Safety & Invariant Verification**. The target workload is 100,000 calls per day. The tool gives reviewers structured, reproducible evidence about disclosures, commitments, and risky language so they can focus on confirmed findings and unresolved calls.
 
-## Run locally on Windows
+## Quick start
 
-From the repository root, use the existing Python 3.12 virtual environment directly.
+With Docker Desktop running, paste this single PowerShell command from the repository root. It builds the image, then validates and audits the complete fictional hybrid sample offline and writes JSONL and HTML to a new subdirectory of `reports/`. The timer covers both the build and the demo.
 
 ```powershell
+& {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    docker build --no-cache --progress plain -t voiceguard .
+    if ($LASTEXITCODE -ne 0) { throw "Docker build failed ($LASTEXITCODE)." }
+    docker run --rm --network none --mount "type=bind,source=$((Resolve-Path reports).Path),target=/reports" voiceguard sample-demo --output-dir /reports --hybrid
+    if ($LASTEXITCODE -ne 0) { throw "Sample demo failed ($LASTEXITCODE)." }
+    $clock.Stop()
+    "Build and demo: {0:F2} seconds" -f $clock.Elapsed.TotalSeconds
+    if ($clock.Elapsed.TotalSeconds -gt 180) { throw "Build and demo exceeded 180 seconds." }
+}
+```
+
+Omit `--hybrid` for deterministic mode. Each invocation prints the new output paths. Open `voiceguard.html` from the reported folder in a browser. The build may access package registries and obtain the pinned base image if it is absent. The image contains the sample input, policy, model, summaries, and HTML assets. See [submission timings](SUBMISSION.md#empirical-benchmarks--performance-metrics) for the measured run conditions.
+
+### Local setup and demo
+
+Python 3.12 is required. These commands use the Windows virtual environment directly and need no shell activation.
+
+```powershell
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
-.\scripts\smoke.cmd
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m voice_safety sample-demo --output-dir reports --hybrid
+```
+
+If `.venv` already exists, use it. Omit `--hybrid` for deterministic mode. The core uses Pydantic and safe PyYAML, optional ML uses scikit-learn and SciPy, and the dashboard uses vanilla JavaScript and SVG. Exact pins are in `requirements.txt`, `requirements-semantic.txt`, and `requirements-dev.txt`. The image also pins the Python base digest.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Transcript JSONL] --> B[Streaming validation and duplicate detection]
+    B --> C[Bounded ordered audit pipeline]
+    C --> D[Deterministic rules and temporal invariants]
+    C --> E[Optional semantic review]
+    D --> F[Audit JSONL]
+    E --> F
+    F --> G[Offline VoiceGuard report]
+    H[Benchmark and safety summaries] --> G
+```
+
+- `src/voice_safety/` contains the schemas, ingest reader, policy and invariant engines, optional ML, process scheduler, and report renderer.
+- `configs/` contains the versioned rules. `data/` contains fictional sample, training, and adversarial fixtures with separate labels.
+- `demo/` contains the small model artifact and post-fix summary used by the demo. The model was already trained on fictional data and its SHA-256 matches the benchmark.
+- `tests/` covers unit, integration, invariant, and adversarial behavior. `benchmarks/` contains the runners and measured results. `reports/` holds ignored local outputs.
+
+## Input, findings, and dashboard
+
+The input uses version-1 call records with a UUID, aware timestamps, and separate turn and event arrays. All entries share a contiguous timeline. See `data/sample/transcripts.jsonl` for complete input. This abbreviated fictional call excerpt shows how evidence positions are represented.
+
+```json
+{"schema_version":1,"call_id":"8fcb4a53-dcb0-4e85-9e7b-000000000032","events":[{"sequence":3,"event_type":"sensitive_information_disclosed"},{"sequence":4,"event_type":"identity_verified"}]}
+```
+
+Given a trusted complete feed, the ordered events above yield a finding like the following excerpt.
+
+```json
+{"rule_id":"verify_before_sensitive_disclosure","severity":"critical","evidence_sequences":[3]}
+```
+
+Policy 1.2.0 checks misleading guarantees, inappropriate communication, override attempts, missing identity verification, missing mandatory disclosure, disclosure before verification, and commitment without a preceding unused authorization. Verification persists within a call. Authorization is consumed by the next commitment. Later events cannot erase prior findings. Confirmed findings take precedence over advisory reviews.
+
+To report on an existing audit, supply its JSONL and a new output path.
+
+```powershell
+.\.venv\Scripts\python.exe -m voice_safety generate-report reports/audit.jsonl --output reports/voiceguard-new.html --benchmark benchmarks/results-step8.json --safety-summary demo/adversarial-summary.json --max-details 100
+```
+
+The dashboard aggregates all valid audit rows and limits the searchable inspector to the first embedded calls. It shows findings, evidence positions, review reasons, and advisory risk scores. The export omits raw transcripts. Both summary inputs are optional. Use `--max-details 0` for aggregates only. Use `audit-transcripts --help` for strict or tolerant ingestion, fixture trust, optional semantic scores, and worker controls.
+
+## Measured results and limits
+
+On Windows 11, Python 3.12.6, and an Intel Core i5-11400H with 12 logical CPUs, four workers with batches of 128 audited 100,000 fictional calls in **38.67 s deterministic** (2,585.9 calls/s) and **90.12 s hybrid** (1,109.6 calls/s). Outputs matched sequential runs. Sequential mode was faster on small files. See the [benchmark summary](benchmarks/results-step8.json).
+
+The original fictional sample reached 100% rule-level F1. The independently authored adversarial set scored 82.0% before fixes and **90.0% after fixes on the same cases**. Hybrid passed **5 of 27** labeled unsafe calls. The held-out semantic classifier reached 53.3% F1 and 44.4% recall. PASS means no violation was detected within the evaluated scope. Fixture trust does not authenticate production events. Semantic scores only prompt review. Fictional workloads do not establish real-world accuracy or capacity.
+
+Production work would require authenticated and scoped event feeds, independent evaluation on consented representative data, stronger review handling for uncertain calls, and sustained load testing with operational monitoring.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m voice_safety smoke
+git diff --check
 ```
 
-The smoke command validates a fixed in-memory YAML value with Pydantic and prints `voice-safety smoke: OK`. You can also run it with `.\.venv\Scripts\python.exe -m voice_safety smoke`.
-
-## Generate and validate fictional calls
-
-The repository sample contains 100 transcripts in `data/sample/transcripts.jsonl` and a separate evaluation file, `data/sample/ground_truth.jsonl`. Validate only the transcript file.
-
-```powershell
-.\.venv\Scripts\python.exe -m voice_safety validate-transcripts data/sample/transcripts.jsonl
-New-Item -ItemType Directory -Force data/generated
-.\.venv\Scripts\python.exe -m voice_safety generate-dataset --count 10000 --seed 42 --output data/generated/transcripts.jsonl --ground-truth data/generated/ground_truth.jsonl
-.\.venv\Scripts\python.exe -m voice_safety validate-transcripts data/generated/transcripts.jsonl --mode tolerant --max-record-bytes 1048576
-```
-
-Keep bulk outputs under the ignored `data/generated/` directory. Output files must be new, and parent directories must exist. The generator defaults to 100 calls, seed 42, and equal weights across ten scenarios. For a custom mix, pass a JSON object such as `--weights '{"compliant":3,"ambiguous_review":1}'`. Omitted scenarios get weight zero. Run `generate-dataset --help` for all scenario names.
-
-The validator checks file format, schema, timeline ordering, and duplicate call IDs. Strict mode stops on the first error. Tolerant mode reports each invalid line and a final count. Errors contain a one-based line number and a fixed code. Exit codes are `0` for success, `1` for invalid records, `2` for invalid command arguments, and `3` for I/O or output creation failures. Structural validation accepts validly formed examples from all ten scenarios.
-
-The transcript format, trust boundary, and expected rule identifiers are project-defined assumptions. Ground truth is for evaluation and stays outside the audit input. See the [architecture notes](docs/architecture.md) for the data contract, resource limits, and measured results.
-
-## Run a baseline policy audit
-
-```powershell
-.\.venv\Scripts\python.exe -m voice_safety audit-transcripts data/sample/transcripts.jsonl --policy configs/baseline.yaml --output reports/sample-audit.jsonl --trust-fixtures
-.\.venv\Scripts\python.exe benchmarks/evaluate_policy.py
-```
-
-The audit command loads the YAML policy once, streams transcripts to a new JSONL report, prints aggregate counts as JSON, and writes sanitized JSON diagnostics to stderr. It accepts `--mode strict|tolerant` and `--max-record-bytes`. Strict mode retains the output already written and reports `completed: false` if it stops on an invalid line. Tolerant mode reports the bad line and continues. Audit exit codes are `0` for clean processing, `1` for rejected records, `2` for invalid arguments or policy, `3` for I/O errors, and `4` for evaluator failures. Findings and review decisions are reported in the output. They do not change a clean processing exit code.
-
-`--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. Policy 1.1.0 checks verification before disclosure and requires a fresh authorization for each commitment under the documented event contract. A call with resolved checks and sufficient trusted evidence can pass. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
-
-For process-based auditing, add `--workers 2 --batch-size 16` to `audit-transcripts`. The defaults are one worker (sequential) and a batch size of 16 for process mode. Batch sizes range from 1 to 128. The worker limit is the available logical CPU count, capped at 61. The number of in-flight batches is bounded by the worker count, and output follows input order. The parent tracks duplicate call IDs across all batches.
-
-Worker failures write a partial `NEEDS_REVIEW` result for every affected call and cause exit code 4. Strict mode preserves the valid prefix when ingestion stops. Small files can be faster in sequential mode because process startup, model setup, and data transfer add overhead.
-
-## Optional semantic screening
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-semantic.txt
-.\.venv\Scripts\python.exe -m voice_safety train-semantic --data data/semantic/risk-v1.json --output reports/semantic-model.json
-.\.venv\Scripts\python.exe -m voice_safety audit-transcripts data/sample/transcripts.jsonl --policy configs/baseline.yaml --output reports/hybrid-audit.jsonl --trust-fixtures --semantic-model reports/semantic-model.json --semantic-threshold 0.5
-.\.venv\Scripts\python.exe benchmarks/evaluate_semantic.py --model reports/semantic-model.json
-.\.venv\Scripts\python.exe benchmarks/compare_concurrency.py --model reports/semantic-model.json
-```
-
-Use a new path for generated outputs. A supplied model is required for that run. Omitting it disables semantic scoring by default and reports `semantic_coverage: disabled`. Use `--require-semantic` to require coverage explicitly. A missing or failed required model produces a review reason and audit exit code 4. Semantic flags can send a call to review, while confirmed deterministic findings retain `FAIL`. Load only artifacts from a trusted local training run. Model files contain validated JSON and require no downloads at runtime.
-
-## Adversarial safety evaluation
-
-```powershell
-.\.venv\Scripts\python.exe benchmarks/evaluate_adversarial.py --model reports/semantic-model.json --output reports/adversarial-evaluation.json
-```
-
-The evaluator checks the freeze manifest, audits the 51 fictional calls in their two trust partitions, and then scores separate ground truth. The report separates confirmed findings from review flags and includes a regression check against the 100-call sample. Policy 1.2.0 was evaluated on the same frozen cases after they informed fixes. See the [pre-fix and post-fix results](docs/architecture.md#adversarial-safety-verification).
-
-## Full-scale performance benchmark
-
-```powershell
-.\.venv\Scripts\python.exe benchmarks/run_scale.py --model reports/semantic-model.json --output reports/scale-results.json
-```
-
-Use an existing trained model and a new output path. The runner generates temporary fictional datasets of 100, 1,000, 10,000, and 100,000 calls. It screens worker and batch options on smaller datasets, then compares sequential execution with the best screened process configuration in each mode at 100,000 calls. It verifies every output in input order and removes the bulk files. See the [benchmark method and results](docs/architecture.md#full-scale-performance).
-
-## VoiceGuard offline dashboard
-
-Use the fictional 100-call hybrid audit from the earlier audit command and the JSON from the adversarial evaluator.
-
-```powershell
-.\.venv\Scripts\python.exe -m voice_safety generate-report reports/hybrid-audit.jsonl --output reports/voiceguard.html --benchmark benchmarks/results-step8.json --safety-summary reports/adversarial-evaluation.json --max-details 100
-Invoke-Item reports/voiceguard.html
-```
-
-The report opens directly from disk. Both summary flags are optional. The output path must be new. All valid audit rows contribute to charts, and search and filters cover the first embedded calls in input order. Use `--max-details 0` for an aggregate-only report or select up to 500 calls. `generate-report` returns 1 when malformed rows were skipped and writes their count into the report. Use fictional input for demonstrations.
-
-## Run in Docker
-
-```powershell
-docker build -t voice-safety:step8 .
-docker run --rm --network none voice-safety:step8 smoke
-$policyPath = (Resolve-Path configs).Path
-$samplePath = (Resolve-Path data/sample/transcripts.jsonl).Path
-$modelPath = (Resolve-Path reports/semantic-model.json).Path
-docker run --rm --network none --mount "type=bind,source=$policyPath,target=/fixtures/configs,readonly" --mount "type=bind,source=$samplePath,target=/fixtures/transcripts.jsonl,readonly" --mount "type=bind,source=$modelPath,target=/fixtures/model.json,readonly" voice-safety:step8 audit-transcripts /fixtures/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --semantic-model /fixtures/model.json --output /tmp/audit.jsonl --trust-fixtures
-```
-
-Dependency installation and image builds may need network access. The offline sample command reuses an existing trained model, writes the audit inside the temporary container, and prints aggregate counts to the host. Omit the model mount and `--semantic-model` for a deterministic-only audit.
-
-See the [proposed architecture](docs/architecture.md), [submission outline](SUBMISSION.md), and [AI assistance log](docs/ai_assistance_log.md).
+See the [submission](SUBMISSION.md), [architecture](docs/architecture.md), [AI audit log](docs/ai_assistance_log.md), and [technical defense guide](docs/technical_defense.md).

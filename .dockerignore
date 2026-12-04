@@ -6,6 +6,16 @@
 !requirements-semantic.txt
 !src/
 !src/**
+!configs/
+!configs/baseline.yaml
+!data/
+!data/sample/
+!data/sample/transcripts.jsonl
+!benchmarks/
+!benchmarks/results-step8.json
+!demo/
+!demo/model.json
+!demo/adversarial-summary.json
 **/__pycache__
 **/*.pyc
 **/*.egg-info

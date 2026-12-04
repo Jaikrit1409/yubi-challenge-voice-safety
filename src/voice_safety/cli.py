@@ -3,8 +3,10 @@
 import argparse
 import json
 import sys
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+from time import perf_counter
 
 import yaml
 from pydantic import BaseModel
@@ -192,6 +194,34 @@ def _report(args: argparse.Namespace) -> int:
     return 1 if summary["malformed_rows"] else 0
 
 
+def _demo(args: argparse.Namespace) -> int:
+    started = perf_counter()
+    mode = "hybrid" if args.hybrid else "deterministic"
+    source = "data/sample/transcripts.jsonl"
+    try:
+        destination = Path(tempfile.mkdtemp(prefix=f"voiceguard-{mode}-", dir=args.output_dir))
+    except OSError:
+        emit_error(sys.stderr, "demo_output_error")
+        return 3
+
+    audit = str(destination / "audit.jsonl")
+    report = str(destination / "voiceguard.html")
+    model = ["--semantic-model", "demo/model.json"] if args.hybrid else []
+    for command in (
+        ["validate-transcripts", source],
+        ["audit-transcripts", source, "--policy", "configs/baseline.yaml", "--trust-fixtures",
+         "--output", audit, *model],
+        ["generate-report", audit, "--output", report, "--benchmark", "benchmarks/results-step8.json",
+         "--safety-summary", "demo/adversarial-summary.json"],
+    ):
+        status = main(command)
+        if status:
+            return status
+    print(json.dumps({"demo": mode, "audit": audit, "dashboard": report,
+                      "elapsed_seconds": round(perf_counter() - started, 3)}))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="AI voice agent safety validation")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -268,5 +298,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     report.add_argument("--max-details", type=int, default=DEFAULT_DETAILS,
                         help=f"Embed the first 0–{MAX_DETAILS} valid call details, default {DEFAULT_DETAILS}")
     report.set_defaults(handler=_report)
+    demo = commands.add_parser("sample-demo", help="Validate the fictional sample, audit it, and export VoiceGuard")
+    demo.add_argument("--output-dir", type=Path, default=Path.cwd(), help="Existing directory for a new demo subfolder")
+    demo.add_argument("--hybrid", action="store_true", help="Use the bundled, previously trained model")
+    demo.set_defaults(handler=_demo)
     args = parser.parse_args(argv)
     return args.handler(args)

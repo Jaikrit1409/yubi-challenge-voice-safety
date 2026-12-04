@@ -202,3 +202,9 @@ Audit records may supply `processing_duration_ms`. Reports show the sample count
 The standalone document packages CSS, native SVG charts, filtered and paginated call details, and a keyboard-accessible evidence dialog. A hash-based content security policy permits its own script. Data is script-safe JSON rendered through text nodes. Raw transcripts, arbitrary provenance descriptions, and free-text metadata stay outside the export. Call IDs remain visible in the embedded details, so sharing a report requires the same care as sharing those identifiers.
 
 The fictional hybrid sample contained 100 calls, with 2 PASS, 80 FAIL, 18 NEEDS_REVIEW, 110 confirmed findings, and 76 calls with semantic review flags. The safety panel cites the frozen post-fix regression result, including five unsafe hybrid passes out of 27. Real-world performance remains unverified. A local browser screenshot was saved to `reports/voiceguard.png`.
+
+## Submission demo
+
+`sample-demo` runs the existing validation, audit, and report commands against the bundled fictional sample. Each run creates a unique output subdirectory. The image carries the sample, policy, measured performance and safety summaries, and the trusted JSON model from the earlier fictional training run. The model's file hash matches the Step 8 measurement. Offline hybrid execution uses that existing artifact.
+
+Verified on Docker Desktop from an isolated export that excluded ignored development outputs. With network disabled and only an output mount, the deterministic and hybrid demos completed in 1.06 s and 2.53 s respectively, including container startup. Both wrote 100 audit rows and generated the dashboard. The no-cache build took 108.40 s using the pinned base, which could be reused locally. The warm-cache repeat took 1.14 s.

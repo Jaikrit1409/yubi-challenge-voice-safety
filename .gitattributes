@@ -1,3 +1,4 @@
 /data/sample/*.jsonl text eol=lf
 /data/semantic/risk-v1.json text eol=lf
 /data/adversarial/* text eol=lf
+/demo/model.json text eol=lf

@@ -64,3 +64,16 @@
 - Codex recovered the partial Step 9 work after the interrupted session. The aggregator, HTML renderer, template, stylesheet, and package-data configuration were present. Codex completed the browser interactions and CLI, capped aggregate group cardinality, and added five focused tests.
 - The fictional demo was generated from the existing model and sample. A separate check matched the report's outcomes, rule counts, severity counts, coverage, errors, and semantic flags against the audit JSONL. Local Edge verified filtering, pagination, the evidence dialog, mobile width, and zero external page requests. The wheel contained all three dashboard assets.
 - The focused reporting tests and the single full run passed, with 140 tests in the full suite. Dependency, smoke, and whitespace checks passed. The resumed implementation encountered no verification failures.
+
+## 2026-12-04 — Final submission preparation
+
+- Codex added the sample orchestrator, bundled the existing hash-verified fictional model and a projection of the measured safety summary, and completed the submission, project entry point, and technical defense guide. Original challenge guidelines and candidate details were unavailable in the checkout.
+- The first sandboxed local demo validated all 100 transcripts but could not write inside its new output directory. Running with normal Windows filesystem permissions verified both local modes. An isolated Docker export contained no ignored artifacts, and both complete demos succeeded offline with only an output mount.
+- The no-cache Docker build took 108.40 s and the warm-cache repeat took 1.14 s. Offline deterministic and hybrid workflows took 1.06 s and 2.53 s respectively, including container startup. The model and policy were reused without retraining or tuning.
+- The final suite passed 141 tests. Dependency, smoke, whitespace, output-count, and repository hygiene checks passed. The finished submission still needs candidate details, a repository URL, and an approved final commit recorded in the external submission.
+
+## 2026-12-04 — Submission metadata and combined timing
+
+- Codex entered the supplied candidate metadata and verified the problem title, eight sections, word limit, and required files. An initial PowerShell-to-Python title check lost the literal em dash in transport. The corrected check used its Unicode escape and matched the UTF-8 document.
+- The exact single command from the README completed its no-cache Docker build and network-disabled hybrid demo in 97.50 seconds. BuildKit reused locally available pinned base layers. All 100 calls were validated and audited, and the dashboard was generated. The prior regression result of 141 passing tests applies to the executable code, which was untouched during this check.
+- The authoritative frozen SHA will accompany the external submission after review. No files were staged and no commit or push was made.
