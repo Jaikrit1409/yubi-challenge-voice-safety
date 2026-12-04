@@ -1,1 +1,1 @@
-"""Reserved for ingestion implementation."""
+"""Streaming transcript ingestion."""

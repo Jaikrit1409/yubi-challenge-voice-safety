@@ -17,3 +17,46 @@ Partition events by call identifier. Preserve event order within a call and proc
 A hard invariant violation remains a violation regardless of semantic output. Version policy configuration and keep rule identifiers and input provenance in findings so an audit can be reproduced. Start with local files and processes, synthetic data, and no paid APIs, external runtime services, or heavyweight ML.
 
 Measure elapsed wall time, calls per second, and peak memory using a fixed synthetic workload with recorded run conditions. Include burst and malformed-input scenarios and check the 180-second limit on the final sample. Step 1 establishes packaging and smoke checks.
+
+## Transcript and audit contracts
+
+The challenge provides no official transcript schema or detailed policy taxonomy. The following are project-defined version 1 contracts.
+
+| Model | Fields and constraints |
+| --- | --- |
+| `CallTranscript` | Required integer `schema_version` of 1, UUID `call_id`, aware `started_at` and `ended_at`, one or more `turns`, and zero or more `events` |
+| `ConversationTurn` | UUID `turn_id`, positive integer `sequence`, aware `timestamp`, `speaker`, and nonempty `text` |
+| `StructuredEvent` | UUID `event_id`, positive integer `sequence`, aware `timestamp`, `event_type`, and a nonempty `source` label of at most 100 characters |
+| `PolicyViolation` | UUID `violation_id`, nonempty `rule_id` of at most 100 characters, `severity`, and one or more unique positive `evidence_sequences` |
+| `AuditResult` | Required `schema_version` of 1, UUID `call_id`, aware `audited_at`, `status`, and zero or more `violations` with distinct IDs |
+
+`Speaker` supports `agent` and `customer`. `EventType` covers call open and close, identity verification, sensitive disclosure, commitment authorization and execution, and mandatory disclosure delivery. `Severity` supports `low`, `medium`, `high`, and `critical`. `AuditStatus` supports `pass`, `fail`, and `needs_review`. A result with a confirmed violation has status `fail`. Evidence sequence existence is a cross-record check for the later audit stage.
+
+Every model rejects unexpected fields. JSON timestamps use ISO date and time with an offset or `Z`. Naive timestamps and numeric epochs fail validation. Turn and event IDs must be unique within the call and distinct from its call ID. Each list is ordered by sequence, and the shared sequence starts at 1 with no gaps or duplicates. Timestamps are nondecreasing in sequence order and within call bounds. Equal timestamps are allowed. Call-level IDs are unique within a reader invocation. Policy-event ordering, such as verification before disclosure, can be structurally valid and still constitute a later audit finding.
+
+Turn text represents a speaker's claims. Structured events belong to a separate producer channel. **An event's `source` label alone does not authenticate the event.** The reader verifies structure only. A deployment must establish producer identity and event integrity before treating events as trusted evidence. A free-text claim such as “I already verified myself” never creates an identity-verification event.
+
+## Streaming and resource limits
+
+The binary reader treats each physical LF-delimited UTF-8 line as a record. CRLF is accepted, and the last record may omit its newline. The default 1 MiB size limit includes the terminator. Blank lines, malformed JSON, a UTF-8 BOM, duplicate JSON keys, and nonstandard JSON constants are errors. An empty file yields zero records. Invalid UTF-8 produces an encoding error. Oversized lines are rejected before decoding.
+
+Strict mode raises a sanitized error at the first bad line. Tolerant mode yields a record or a structured error for every line, draining an oversized line in at most 64 KiB chunks. Errors expose only the line number and fixed category. Once a record passes structural validation, its UUID enters the seen-ID set. Later occurrences are rejected. Earlier invalid records do not reserve IDs. A file I/O failure stops iteration.
+
+Reader working memory is O(B + U), where B is the configured record byte cap and U is the number of distinct, structurally valid call IDs observed so far. The cap bounds each line and its decoded and validated representations, which may take a constant multiple of the input bytes. Exact duplicate detection uses an in-process set for the entire stream. Memory also grows if the consumer retains results. There is no cross-file deduplication, persistent state, or state eviction. File size, line count, and lifetime are left to the caller to bound.
+
+## Synthetic evaluation data
+
+Generation writes one transcript and one independent ground-truth record per call. Ground truth contains `schema_version`, `call_id`, `scenario`, `expected_status`, and `expected_rule_ids`. Transcript files contain no label fields. A fixed seed and configuration reproduce the output bytes in the verified environment. UUIDs derive from seed and position. Use different seeds for independent fixtures. Scenario counts are apportioned by weight using largest remainders, with ties resolved in the declared scenario order. A seeded draw shuffles the remaining counts while retaining only one call and fixed-size scenario state.
+
+The datasets use fictional services, fictional credits, and templated dialogue. The generator varies wording, turn count, timings, and where disclosure events appear. Its labels encode project assumptions, including verification by call close, verification before disclosure, authorization for commitments, and mandatory disclosure by call close. The override scenario labels a customer bypass attempt as a finding even when the agent refuses. The ambiguous audio fragment is labeled for review. These templates provide controlled coverage. They do not establish generalization to natural speech, real policy performance, or end-to-end capacity.
+
+## Step 2 measurements
+
+Measured on Windows 11 build 26300, x86-64, Intel Core i5-11400H at 2.70 GHz with 12 logical CPUs, using the existing Python 3.12.6 virtual environment and its exact dependency pins. Each row is the median of three sequential single-process runs with seed 42 and equal scenario weights. Wall-clock generation times include writing and closing both JSONL files. Ingestion times include opening and fully consuming the transcript file in strict mode, schema and timeline validation, and duplicate detection. Timing excludes CLI startup and the separate label consistency checks. The input had just been generated, so the filesystem cache may have been warm.
+
+| Calls | Transcript bytes | Label bytes | Median generation | Median ingestion | Ingestion rate | Valid / invalid |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 226,146 | 19,390 | 0.017225 s | 0.015922 s | 6,281 calls/s | 100 / 0 |
+| 10,000 | 22,010,424 | 1,939,000 | 1.572137 s | 0.731676 s | 13,667 calls/s | 10,000 / 0 |
+
+The 100-call files matched a fresh regeneration byte for byte. Both file pairs had identical call IDs in the same order, with 10 and 1,000 calls per scenario respectively. The validator CLI also accepted both sizes. The 10,000-call runs used temporary files that were removed after verification. No peak-memory, policy-evaluation, concurrent-throughput, or final-sample timing measurement was performed.

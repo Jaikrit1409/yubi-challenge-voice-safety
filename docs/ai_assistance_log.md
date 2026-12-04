@@ -11,4 +11,10 @@
 - The first pytest run failed while setting up the integration test because Codex used a temporary directory fixture that the Windows sandbox could not access. The test now launches from its existing directory, which still verifies discovery away from the repository root without creating temporary files.
 - The rerun passed all four tests. Package imports, the Windows launcher, module and console entry points, and local dependency consistency checks passed. The Linux image built successfully, reported Python 3.12.16, and passed the smoke command with networking disabled.
 
-Workload performance metrics are pending a sample workload and benchmark harness.
+## 2026-12-04 — Transcript schemas and synthetic data
+
+- Codex added versioned transcript and audit models, bounded JSONL ingestion with sanitized errors, the fictional scenario generator, and CLI commands for generation and validation. The project-defined labels are stored in a separate evaluation file.
+- Codex generated the reproducible 100-call sample, measured 100- and 10,000-call runs, cross-checked transcript IDs against ground truth, and cleaned up the temporary benchmark outputs. Both datasets passed structural validation with zero errors.
+- The sandbox denied the initial Windows CIM hardware queries. Codex obtained the processor model from the Windows registry and confirmed the logical CPU count through the process environment. No RAM measurement is claimed.
+- The final Git check showed that the Windows checkout can convert LF to CRLF. Codex pinned LF for sample JSONL files so a checkout preserves the generator's byte format.
+- Codex added schema, ingestion, generator, and CLI coverage and preserved all Step 1 tests. The full suite passed 40 tests. The existing smoke checks and `pip check` passed without reinstalling dependencies.

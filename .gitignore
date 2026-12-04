@@ -22,3 +22,8 @@ htmlcov/
 /.aws/
 /reports/*
 !/reports/.gitkeep
+/data/**
+!/data/sample/
+!/data/sample/.gitkeep
+!/data/sample/transcripts.jsonl
+!/data/sample/ground_truth.jsonl
