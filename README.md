@@ -44,6 +44,10 @@ The audit command loads the YAML policy once, streams transcripts to a new JSONL
 
 `--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. Policy 1.1.0 checks verification before disclosure and requires a fresh authorization for each commitment under the documented event contract. A call with resolved checks and sufficient trusted evidence can pass. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
 
+For process-based auditing, add `--workers 2 --batch-size 16` to `audit-transcripts`. The defaults are one worker (sequential) and a batch size of 16 for process mode. Batch sizes range from 1 to 128. The worker limit is the available logical CPU count, capped at 61. The number of in-flight batches is bounded by the worker count, and output follows input order. The parent tracks duplicate call IDs across all batches.
+
+Worker failures write a partial `NEEDS_REVIEW` result for every affected call and cause exit code 4. Strict mode preserves the valid prefix when ingestion stops. Small files can be faster in sequential mode because process startup, model setup, and data transfer add overhead.
+
 ## Optional semantic screening
 
 ```powershell
@@ -51,6 +55,7 @@ The audit command loads the YAML policy once, streams transcripts to a new JSONL
 .\.venv\Scripts\python.exe -m voice_safety train-semantic --data data/semantic/risk-v1.json --output reports/semantic-model.json
 .\.venv\Scripts\python.exe -m voice_safety audit-transcripts data/sample/transcripts.jsonl --policy configs/baseline.yaml --output reports/hybrid-audit.jsonl --trust-fixtures --semantic-model reports/semantic-model.json --semantic-threshold 0.5
 .\.venv\Scripts\python.exe benchmarks/evaluate_semantic.py --model reports/semantic-model.json
+.\.venv\Scripts\python.exe benchmarks/compare_concurrency.py --model reports/semantic-model.json
 ```
 
 Use a new path for generated outputs. A supplied model is required for that run. Omitting it disables semantic scoring by default and reports `semantic_coverage: disabled`. Use `--require-semantic` to require coverage explicitly. A missing or failed required model produces a review reason and audit exit code 4. Semantic flags can send a call to review, while confirmed deterministic findings retain `FAIL`. Load only artifacts from a trusted local training run. Model files contain validated JSON and require no downloads at runtime.

@@ -17,9 +17,17 @@ from voice_safety.ingestion.jsonl import (
     read_transcripts,
 )
 from voice_safety.pipeline.audit import audit_stream, emit_error
+from voice_safety.pipeline.concurrent import (
+    DEFAULT_BATCH_SIZE,
+    MAX_BATCH_SIZE,
+    Concurrency,
+    EngineSettings,
+    validate_concurrency,
+    worker_limit,
+)
 from voice_safety.policies.config import PolicyConfigError, load_policy
-from voice_safety.policies.engine import PolicyEngine
 from voice_safety.policies.rules import EventTrust
+from voice_safety.semantic.artifact import read_artifact
 from voice_safety.semantic.types import DEFAULT_THRESHOLD
 from voice_safety.synthetic import Scenario, write_dataset
 
@@ -124,27 +132,33 @@ def _train_semantic(args: argparse.Namespace) -> int:
 def _audit(args: argparse.Namespace) -> int:
     trust = EventTrust.TRUSTED_FIXTURE if args.trust_fixtures else EventTrust.UNVERIFIED
     try:
+        validate_concurrency(args.workers, args.batch_size)
+    except ValueError as exc:
+        emit_error(sys.stderr, "invalid_concurrency", message=str(exc))
+        return 2
+    try:
         policy = load_policy(args.policy)
         require_semantic = args.require_semantic or args.semantic_model is not None
-        model = None
+        artifact = None
         if args.semantic_model is not None:
             try:
-                from voice_safety.semantic.model import load_model
-
-                model = load_model(args.semantic_model)
-            except (OSError, ImportError, ValueError):
+                artifact = read_artifact(args.semantic_model)
+            except (OSError, ValueError):
                 pass
-        if require_semantic and model is None:
+        settings = EngineSettings(policy, artifact, require_semantic, args.semantic_threshold)
+        engine = concurrency = None
+        if args.workers == 1:
+            engine, model_available = settings.build_engine()
+        else:
+            concurrency = Concurrency(settings, workers=args.workers, batch_size=args.batch_size)
+            model_available = artifact is not None
+        if require_semantic and not model_available:
             emit_error(sys.stderr, "semantic_model_unavailable")
-        engine = PolicyEngine(
-            policy, semantic_model=model, require_semantic=require_semantic,
-            semantic_threshold=args.semantic_threshold,
-        )
         with args.input.open("rb") as source, args.output.open(
             "x", encoding="utf-8", newline="\n"
         ) as output:
             summary = audit_stream(
-                source, output, sys.stderr, engine=engine, mode=ValidationMode(args.mode),
+                source, output, sys.stderr, engine=engine, concurrency=concurrency, mode=ValidationMode(args.mode),
                 max_record_bytes=args.max_record_bytes, trust=trust,
             )
     except PolicyConfigError as exc:
@@ -154,7 +168,7 @@ def _audit(args: argparse.Namespace) -> int:
         emit_error(sys.stderr, "audit_io_error")
         return 3
     print(json.dumps(summary.as_dict()))
-    return 4 if require_semantic and model is None else summary.exit_code
+    return 4 if require_semantic and not model_available else summary.exit_code
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -211,6 +225,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     audit.add_argument("--semantic-model", type=Path, help="Enable and require this local model JSON file")
     audit.add_argument("--require-semantic", action="store_true", help="Require semantic coverage")
+    audit.add_argument(
+        "--workers", type=int, default=1,
+        help=f"Audit workers from 1 to {worker_limit()}, default 1 (sequential)",
+    )
+    audit.add_argument(
+        "--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
+        help=f"Records per task from 1 to {MAX_BATCH_SIZE}, default {DEFAULT_BATCH_SIZE}",
+    )
     audit.add_argument(
         "--semantic-threshold", type=_semantic_threshold, default=DEFAULT_THRESHOLD,
         help=f"Send a call to review at or above this semantic risk score, default {DEFAULT_THRESHOLD}",

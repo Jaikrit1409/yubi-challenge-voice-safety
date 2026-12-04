@@ -24,9 +24,10 @@ def evaluate_semantics(
                 positions.append((turn.sequence, context.sequence if context else None))
         previous = turn
 
-    scores = model.score(inputs) if inputs else []
+    unique_inputs = list(dict.fromkeys(inputs))
+    scores = dict(zip(unique_inputs, model.score(unique_inputs), strict=True)) if unique_inputs else {}
     evidence = tuple(
-        SemanticEvidence(agent_sequence=agent, context_sequence=context, scores=RiskScores.model_validate(score))
-        for (agent, context), score in zip(positions, scores, strict=True)
+        SemanticEvidence(agent_sequence=agent, context_sequence=context, scores=RiskScores.model_validate(scores[item]))
+        for (agent, context), item in zip(positions, inputs, strict=True)
     )
     return evidence, tuple(skipped)

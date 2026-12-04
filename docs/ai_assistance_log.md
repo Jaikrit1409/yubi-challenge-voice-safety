@@ -38,3 +38,9 @@
 - Codex authored the fictional family-split corpus, implemented deterministic training and data-only JSON inference, and added review-only semantic scoring with explicit coverage and sanitized errors. The 100-call sample and its labels were kept out of training.
 - At the fixed 0.5 threshold, the held-out micro F1 was 53.3% and the financial category had zero true positives. The hybrid sample preserved all deterministic findings and moved eight passes to review. Codex repeated the small timing run without the focused tests running concurrently and reported those measurements.
 - The single full run passed 101 tests. Local smoke, dependency, and Git checks passed. The rebuilt Docker image trained and audited the 100-call sample with networking disabled and reproduced the local status counts. No implementation or verification failures occurred.
+
+## 2026-12-04 — Concurrent auditing
+
+- Codex added bounded Windows-spawn workers and per-call semantic input deduplication. The parent retains ordered output and duplicate tracking, and a worker failure produces explicit review records. The existing model and thresholds were reused.
+- The focused run passed 19 cases and the single full run passed 112. Dependency, smoke, and whitespace checks passed. No implementation or verification failures occurred. Injected worker failures produced the expected review records and exit code.
+- Both modes matched on the existing 100-call sample. Two-worker audits were slower with startup included. No bulk run or Docker rebuild was performed.

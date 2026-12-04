@@ -11,7 +11,8 @@ from sklearn.linear_model import LogisticRegression
 from threadpoolctl import threadpool_limits
 
 from voice_safety.schemas.transcript import SchemaModel, ShortText, Text
-from voice_safety.semantic.model import SEED, FeatureBlock, ModelArtifact, feature_matrix, vectorizer
+from voice_safety.semantic.artifact import FeatureBlock, ModelArtifact
+from voice_safety.semantic.model import SEED, feature_matrix, vectorizer
 from voice_safety.semantic.types import Risk
 
 

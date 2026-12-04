@@ -14,7 +14,7 @@ The CLI generates and validates transcripts, trains the optional semantic model 
 
 ## System Architecture & Technical Approach
 
-The JSONL reader validates one bounded UTF-8 line at a time. A validated YAML policy dispatches independent literal text and trusted-event checks. The audit streams results with stable evidence ordering while keeping evaluation labels separate.
+The JSONL reader validates one bounded UTF-8 line at a time. A YAML policy dispatches text and trusted-event checks. Optional process workers audit bounded batches while the parent preserves input order and same-file duplicate detection.
 
 ## Invariants, Concurrency & Edge Conditions
 
@@ -22,11 +22,11 @@ Version 1 requires unique IDs, aware timestamps, and a contiguous chronological 
 
 ## Empirical Benchmarks & Performance Metrics
 
-On the 100-call synthetic sample, all seven deterministic rules produced 110 true positives with zero false positives and false negatives. Optional semantic screening preserved those findings and moved eight passes to review. Across 18 held-out fictional statements, risk precision was 66.7%, recall 44.4%, and F1 53.3%. Bulk benchmarking and final timing verification are deferred.
+On the 100-call synthetic sample, the seven rules found all 110 labeled violations with zero false positives. Semantic screening moved eight passes to review and scored 53.3% F1 on 18 held-out fictional statements. Sequential and two-worker audits agreed. Median hybrid time was 160 ms sequential and 2.40 s with process startup included. Bulk benchmarking remains deferred.
 
 ## Trade-Off Analysis & Scalability Limits
 
-Exact duplicate detection stores one ID per valid call. Bounded literal patterns offer predictable execution and limited language coverage. Peak load, concurrency, and complete policy execution remain to be measured.
+Exact duplicate detection stores one ID per valid call. Bounded worker batches limit in-flight records. Sequential mode stays the default because process startup and data transfer can dominate small audits.
 
 ## AI Assistance Audit Log
 

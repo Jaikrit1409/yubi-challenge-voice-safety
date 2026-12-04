@@ -40,6 +40,7 @@ class ReviewCode(StrEnum):
     SEMANTIC_RISK = "semantic_risk"
     SEMANTIC_INCOMPLETE = "semantic_incomplete"
     SEMANTIC_ERROR = "semantic_error"
+    WORKER_ERROR = "worker_error"
 
 
 @dataclass(frozen=True, slots=True)

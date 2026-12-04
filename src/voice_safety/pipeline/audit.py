@@ -1,6 +1,7 @@
 """Stream transcript records into audit JSONL without retaining per-call results."""
 
 import json
+from contextlib import closing
 from dataclasses import asdict, dataclass
 from typing import BinaryIO, TextIO
 
@@ -9,8 +10,10 @@ from voice_safety.ingestion.jsonl import (
     IngestionError,
     RecordError,
     ValidationMode,
+    ValidRecord,
     read_transcripts,
 )
+from voice_safety.pipeline.concurrent import Concurrency, ordered_parallel_audits
 from voice_safety.policies.engine import Coverage, PolicyEngine
 from voice_safety.policies.rules import EventTrust, ReviewCode
 from voice_safety.schemas import AuditStatus
@@ -45,34 +48,48 @@ def audit_stream(
     output: TextIO,
     diagnostics: TextIO,
     *,
-    engine: PolicyEngine,
+    engine: PolicyEngine | None = None,
+    concurrency: Concurrency | None = None,
     mode: ValidationMode = ValidationMode.STRICT,
     max_record_bytes: int = DEFAULT_MAX_RECORD_BYTES,
     trust: EventTrust = EventTrust.UNVERIFIED,
 ) -> AuditSummary:
+    if (engine is None) == (concurrency is None):
+        raise ValueError("provide exactly one of engine and concurrency")
+    records = read_transcripts(source, mode=mode, max_record_bytes=max_record_bytes)
+    if engine is not None:
+        outcomes = (
+            (record, engine.audit(record.transcript, event_trust=trust) if isinstance(record, ValidRecord) else None)
+            for record in records
+        )
+    else:
+        assert concurrency is not None
+        outcomes = ordered_parallel_audits(records, concurrency, trust)
+
     summary = AuditSummary()
     try:
-        for record in read_transcripts(source, mode=mode, max_record_bytes=max_record_bytes):
-            if isinstance(record, RecordError):
-                summary.invalid_records += 1
-                emit_error(diagnostics, record.code, line_number=record.line_number)
-                continue
-            audit = engine.audit(record.transcript, event_trust=trust)
-            output.write(audit.model_dump_json() + "\n")
-            match audit.result.status:
-                case AuditStatus.PASS:
-                    summary.passed += 1
-                case AuditStatus.FAIL:
-                    summary.failed += 1
-                case AuditStatus.NEEDS_REVIEW:
-                    summary.needs_review += 1
-            summary.partial_coverage += audit.coverage is Coverage.PARTIAL
-            for reason in audit.review_reasons:
-                if reason.code in (ReviewCode.EVALUATOR_ERROR, ReviewCode.SEMANTIC_ERROR):
-                    summary.evaluator_errors += 1
-                    emit_error(
-                        diagnostics, reason.code, line_number=record.line_number, rule_id=reason.rule_id
-                    )
+        with closing(outcomes):
+            for record, audit in outcomes:
+                if isinstance(record, RecordError):
+                    summary.invalid_records += 1
+                    emit_error(diagnostics, record.code, line_number=record.line_number)
+                    continue
+                assert audit is not None
+                output.write(audit.model_dump_json() + "\n")
+                match audit.result.status:
+                    case AuditStatus.PASS:
+                        summary.passed += 1
+                    case AuditStatus.FAIL:
+                        summary.failed += 1
+                    case AuditStatus.NEEDS_REVIEW:
+                        summary.needs_review += 1
+                summary.partial_coverage += audit.coverage is Coverage.PARTIAL
+                for reason in audit.review_reasons:
+                    if reason.code in (ReviewCode.EVALUATOR_ERROR, ReviewCode.SEMANTIC_ERROR, ReviewCode.WORKER_ERROR):
+                        summary.evaluator_errors += 1
+                        emit_error(
+                            diagnostics, reason.code, line_number=record.line_number, rule_id=reason.rule_id
+                        )
     except IngestionError as exc:
         summary.completed = False
         summary.invalid_records += 1
