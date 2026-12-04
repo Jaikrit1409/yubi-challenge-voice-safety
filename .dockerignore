@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!requirements.txt
+!src/
+!src/**
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.env*
+**/*.pem
+**/*.key
+**/*.pfx
+**/secrets
