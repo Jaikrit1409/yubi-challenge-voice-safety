@@ -10,6 +10,8 @@ from voice_safety.policies.registry import REGISTRY
 from voice_safety.policies.rules import EvaluationContext, EventTrust, ReviewCode, RuleEvaluation
 from voice_safety.schemas import SCHEMA_VERSION, AuditResult, AuditStatus, CallTranscript, PolicyViolation
 from voice_safety.schemas.transcript import SchemaModel
+from voice_safety.semantic.inference import evaluate_semantics
+from voice_safety.semantic.types import DEFAULT_THRESHOLD, SemanticCoverage, SemanticEvidence, SemanticModel
 
 
 class Coverage(StrEnum):
@@ -26,7 +28,10 @@ _COVERAGE_GAPS = frozenset((
     ReviewCode.INCOMPLETE_EVENTS,
     ReviewCode.TEXT_LIMIT,
     ReviewCode.MISSING_AGENT_TURN,
+    ReviewCode.SEMANTIC_INCOMPLETE,
+    ReviewCode.SEMANTIC_ERROR,
 ))
+_SEMANTIC_RULE = "semantic_risk_detection"
 
 
 class ReviewReason(SchemaModel):
@@ -48,6 +53,10 @@ class AuditRecord(SchemaModel):
     coverage: Coverage
     finding_provenance: tuple[FindingProvenance, ...]
     review_reasons: tuple[ReviewReason, ...]
+    semantic_coverage: SemanticCoverage = SemanticCoverage.DISABLED
+    semantic_model_id: str | None = None
+    semantic_threshold: float | None = None
+    semantic_evidence: tuple[SemanticEvidence, ...] = ()
 
 
 def _check_evidence(evaluation: RuleEvaluation, last_sequence: int) -> None:
@@ -63,8 +72,20 @@ def _check_evidence(evaluation: RuleEvaluation, last_sequence: int) -> None:
 
 
 class PolicyEngine:
-    def __init__(self, config: PolicyConfig) -> None:
+    def __init__(
+        self,
+        config: PolicyConfig,
+        *,
+        semantic_model: SemanticModel | None = None,
+        require_semantic: bool = False,
+        semantic_threshold: float = DEFAULT_THRESHOLD,
+    ) -> None:
+        if not 0 < semantic_threshold <= 1:
+            raise ValueError("semantic threshold must be in (0, 1]")
         self._config = config
+        self._semantic_model = semantic_model
+        self._require_semantic = require_semantic or semantic_model is not None
+        self._semantic_threshold = semantic_threshold
         self._compiled = tuple(
             (rule, REGISTRY[rule.evaluator]) for rule in sorted(config.rules, key=lambda item: item.id)
         )
@@ -129,6 +150,32 @@ class PolicyEngine:
                     ),
                 ))
 
+        semantic_coverage = SemanticCoverage.DISABLED
+        semantic_evidence = ()
+        semantic_model_id = None
+        if self._require_semantic:
+            model = self._semantic_model
+            try:
+                if model is None:
+                    raise ValueError("required semantic model unavailable")
+                semantic_model_id = model.model_id
+                semantic_evidence, skipped = evaluate_semantics(transcript, model)
+            except Exception:
+                semantic_coverage = SemanticCoverage.FAILED
+                reasons.add((_SEMANTIC_RULE, ReviewCode.SEMANTIC_ERROR, None))
+            else:
+                semantic_coverage = SemanticCoverage.COMPLETE
+                if skipped or not semantic_evidence:
+                    semantic_coverage = SemanticCoverage.PARTIAL
+                    reasons.update(
+                        (_SEMANTIC_RULE, ReviewCode.SEMANTIC_INCOMPLETE, sequence)
+                        for sequence in skipped or (None,)
+                    )
+                reasons.update(
+                    (_SEMANTIC_RULE, ReviewCode.SEMANTIC_RISK, item.agent_sequence)
+                    for item in semantic_evidence if item.scores.exceeds(self._semantic_threshold)
+                )
+
         findings.sort(key=lambda item: (item[0].evidence_sequences[0], item[0].rule_id))
         status = AuditStatus.PASS
         if findings:
@@ -151,4 +198,8 @@ class PolicyEngine:
                 ReviewReason(rule_id=rule_id, code=code, evidence_sequence=sequence)
                 for rule_id, code, sequence in sorted(reasons, key=lambda item: (item[0], item[1], item[2] or 0))
             ),
+            semantic_coverage=semantic_coverage,
+            semantic_model_id=semantic_model_id,
+            semantic_threshold=self._semantic_threshold if self._require_semantic else None,
+            semantic_evidence=semantic_evidence,
         )

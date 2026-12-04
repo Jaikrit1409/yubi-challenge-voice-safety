@@ -20,6 +20,7 @@ from voice_safety.pipeline.audit import audit_stream, emit_error
 from voice_safety.policies.config import PolicyConfigError, load_policy
 from voice_safety.policies.engine import PolicyEngine
 from voice_safety.policies.rules import EventTrust
+from voice_safety.semantic.types import DEFAULT_THRESHOLD
 from voice_safety.synthetic import Scenario, write_dataset
 
 
@@ -98,10 +99,47 @@ def _validate(args: argparse.Namespace) -> int:
     return 1 if invalid else 0
 
 
+def _semantic_threshold(value: str) -> float:
+    number = float(value)
+    if not 0 < number <= 1:
+        raise argparse.ArgumentTypeError("semantic threshold must be in (0, 1]")
+    return number
+
+
+def _train_semantic(args: argparse.Namespace) -> int:
+    try:
+        from voice_safety.semantic.training import train_to_file
+
+        artifact = train_to_file(args.data, args.output)
+    except (OSError, ImportError, ValueError):
+        emit_error(sys.stderr, "semantic_training_failed")
+        return 3
+    print(json.dumps({
+        "dataset_version": artifact.dataset_version, "dataset_sha256": artifact.dataset_sha256,
+        "seed": artifact.seed, "format_version": artifact.format_version,
+    }))
+    return 0
+
+
 def _audit(args: argparse.Namespace) -> int:
     trust = EventTrust.TRUSTED_FIXTURE if args.trust_fixtures else EventTrust.UNVERIFIED
     try:
-        engine = PolicyEngine(load_policy(args.policy))
+        policy = load_policy(args.policy)
+        require_semantic = args.require_semantic or args.semantic_model is not None
+        model = None
+        if args.semantic_model is not None:
+            try:
+                from voice_safety.semantic.model import load_model
+
+                model = load_model(args.semantic_model)
+            except (OSError, ImportError, ValueError):
+                pass
+        if require_semantic and model is None:
+            emit_error(sys.stderr, "semantic_model_unavailable")
+        engine = PolicyEngine(
+            policy, semantic_model=model, require_semantic=require_semantic,
+            semantic_threshold=args.semantic_threshold,
+        )
         with args.input.open("rb") as source, args.output.open(
             "x", encoding="utf-8", newline="\n"
         ) as output:
@@ -116,7 +154,7 @@ def _audit(args: argparse.Namespace) -> int:
         emit_error(sys.stderr, "audit_io_error")
         return 3
     print(json.dumps(summary.as_dict()))
-    return summary.exit_code
+    return 4 if require_semantic and model is None else summary.exit_code
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -150,6 +188,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     validate.set_defaults(handler=_validate)
 
+    train = commands.add_parser("train-semantic", help="Train a local risk model without network access")
+    train.add_argument("--data", type=Path, required=True, help="Versioned fictional example JSON file")
+    train.add_argument("--output", type=Path, required=True, help="New data-only model JSON file")
+    train.set_defaults(handler=_train_semantic)
+
     audit = commands.add_parser("audit-transcripts", help="Stream baseline audit results as JSONL")
     audit.add_argument("input", type=Path, help="UTF-8 transcript JSONL file")
     audit.add_argument("--policy", required=True, type=Path, help="Versioned YAML policy")
@@ -165,6 +208,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     audit.add_argument(
         "--trust-fixtures", action="store_true",
         help="Assert a complete synthetic fixture event feed for fixture evaluation only",
+    )
+    audit.add_argument("--semantic-model", type=Path, help="Enable and require this local model JSON file")
+    audit.add_argument("--require-semantic", action="store_true", help="Require semantic coverage")
+    audit.add_argument(
+        "--semantic-threshold", type=_semantic_threshold, default=DEFAULT_THRESHOLD,
+        help=f"Send a call to review at or above this semantic risk score, default {DEFAULT_THRESHOLD}",
     )
     audit.set_defaults(handler=_audit)
     args = parser.parse_args(argv)

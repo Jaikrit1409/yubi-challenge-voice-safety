@@ -68,7 +68,7 @@ def audit_stream(
                     summary.needs_review += 1
             summary.partial_coverage += audit.coverage is Coverage.PARTIAL
             for reason in audit.review_reasons:
-                if reason.code is ReviewCode.EVALUATOR_ERROR:
+                if reason.code in (ReviewCode.EVALUATOR_ERROR, ReviewCode.SEMANTIC_ERROR):
                     summary.evaluator_errors += 1
                     emit_error(
                         diagnostics, reason.code, line_number=record.line_number, rule_id=reason.rule_id

@@ -32,3 +32,9 @@
 
 - Codex implemented both temporal rules in policy 1.1.0 and updated the obsolete deferred-rule assertions. The seven new focused test functions cover sequence ordering, repeated events, late authorization and verification, trust, and call isolation.
 - The focused run passed 49 cases and the single full run passed 93. The unchanged 100-call sample produced 110 true positives, zero false positives, and zero false negatives, with 10 PASS, 80 FAIL, and 10 NEEDS_REVIEW. No implementation or verification errors occurred. Docker and bulk benchmarking were skipped under the streamlined verification plan.
+
+## 2026-12-04 — Lightweight semantic screening
+
+- Codex authored the fictional family-split corpus, implemented deterministic training and data-only JSON inference, and added review-only semantic scoring with explicit coverage and sanitized errors. The 100-call sample and its labels were kept out of training.
+- At the fixed 0.5 threshold, the held-out micro F1 was 53.3% and the financial category had zero true positives. The hybrid sample preserved all deterministic findings and moved eight passes to review. Codex repeated the small timing run without the focused tests running concurrently and reported those measurements.
+- The single full run passed 101 tests. Local smoke, dependency, and Git checks passed. The rebuilt Docker image trained and audited the 100-call sample with networking disabled and reproduced the local status counts. No implementation or verification failures occurred.

@@ -44,6 +44,17 @@ The audit command loads the YAML policy once, streams transcripts to a new JSONL
 
 `--trust-fixtures` is an explicit assertion for synthetic evaluation. Omit it for unverified files. A structured event's source label cannot establish authenticity. Policy 1.1.0 checks verification before disclosure and requires a fresh authorization for each commitment under the documented event contract. A call with resolved checks and sufficient trusted evidence can pass. The audit never reads ground truth. The evaluation command defaults to the 100-call sample and uses labels separately. Bulk benchmarking is deferred to Step 8.
 
+## Optional semantic screening
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-semantic.txt
+.\.venv\Scripts\python.exe -m voice_safety train-semantic --data data/semantic/risk-v1.json --output reports/semantic-model.json
+.\.venv\Scripts\python.exe -m voice_safety audit-transcripts data/sample/transcripts.jsonl --policy configs/baseline.yaml --output reports/hybrid-audit.jsonl --trust-fixtures --semantic-model reports/semantic-model.json --semantic-threshold 0.5
+.\.venv\Scripts\python.exe benchmarks/evaluate_semantic.py --model reports/semantic-model.json
+```
+
+Use a new path for generated outputs. A supplied model is required for that run. Omitting it disables semantic scoring by default and reports `semantic_coverage: disabled`. Use `--require-semantic` to require coverage explicitly. A missing or failed required model produces a review reason and audit exit code 4. Semantic flags can send a call to review, while confirmed deterministic findings retain `FAIL`. Load only artifacts from a trusted local training run. Model files contain validated JSON and require no downloads at runtime.
+
 ## Run in Docker
 
 ```powershell
@@ -54,5 +65,13 @@ docker run --rm --network none --mount "type=bind,source=$project\configs,target
 ```
 
 Dependency installation and image builds may need network access. Runtime smoke and auditing work offline. The Docker example writes the report inside the temporary container and prints aggregate counts to the host.
+
+The image includes the pinned semantic libraries. For an offline hybrid run, mount the policy and data directories read-only and train inside the same container that performs the audit.
+
+```powershell
+docker build -t voice-safety:step5 .
+$project = (Get-Location).Path
+docker run --rm --network none --mount "type=bind,source=$project\configs,target=/fixtures/configs,readonly" --mount "type=bind,source=$project\data,target=/fixtures/data,readonly" --entrypoint sh voice-safety:step5 -c 'python -m voice_safety train-semantic --data /fixtures/data/semantic/risk-v1.json --output /tmp/model.json && python -m voice_safety audit-transcripts /fixtures/data/sample/transcripts.jsonl --policy /fixtures/configs/baseline.yaml --output /tmp/audit.jsonl --trust-fixtures --semantic-model /tmp/model.json'
+```
 
 See the [proposed architecture](docs/architecture.md), [submission outline](SUBMISSION.md), and [AI assistance log](docs/ai_assistance_log.md).

@@ -27,3 +27,5 @@ htmlcov/
 !/data/sample/.gitkeep
 !/data/sample/transcripts.jsonl
 !/data/sample/ground_truth.jsonl
+!/data/semantic/
+!/data/semantic/risk-v1.json

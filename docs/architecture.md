@@ -97,3 +97,15 @@ Each JSONL row wraps the existing `AuditResult` with policy version, trust mode,
 ### Evaluation and performance
 
 The 100-call sample is scored by (call ID, rule ID) against separate labels after auditing. Policy 1.1.0 produced 110 true positives, zero false positives, and zero false negatives across all seven rules. Both new rules contributed 20 true positives each. The result was 10 PASS, 80 FAIL, and 10 NEEDS_REVIEW. These scores measure synthetic template coverage. Extensive adversarial testing is deferred to Step 7 and bulk benchmarking to Step 8.
+
+## Optional semantic screening
+
+Corpus `fictional-risk-v1` contains 60 training, 18 validation, and 18 held-out fictional statements. Entire paraphrase families belong to one split, and the loader rejects exact normalized agent-text duplicates. Only the training split fits the vocabulary, IDF and weights. Empty risk labels include benign and ambiguous statements with no confirmed category. The existing 100-call sample is used only for audit comparison.
+
+The classifier uses TF-IDF with agent word 1–2 grams and character 3–5 grams, plus a customer-context word 1–2 gram block weighted at 0.35. The preceding customer turn can supply context, and each score is attributed to an agent position. All three one-vs-rest logistic models use liblinear, balanced class weights, C=2.0, seed 42, and at most 1,000 iterations. The default inclusive risk threshold is 0.5. The benign score is the product of the three complements and serves as a heuristic. Scores are uncalibrated estimates.
+
+Training and inference use pinned scikit-learn 1.7.2, SciPy 1.16.3, NumPy 2.3.5, joblib 1.5.3, and threadpoolctl 3.6.0. The bounded versioned JSON artifact contains only vocabulary, numeric weights, and corpus metadata. Training emits a corpus digest and audit results include a model ID. Use locally trained artifacts from a trusted source. Runtime performs no model downloads or executable deserialization.
+
+Semantic scoring cannot create violations, verify an event, or authorize a commitment. Scores at or above threshold add a review reason at the supporting agent turn. Missing or failed required scoring records partial audit coverage and exits with code 4 through the CLI. Incomplete input, including turns over 4,096 characters, requires review. The optional disabled mode is visible separately from deterministic policy coverage. The model has limited fictional English training, sparse context, and no real-world validation.
+
+At threshold 0.5, validation micro precision, recall, and F1 were 75.0%, 66.7%, and 70.6% across the three risks. Held-out results were 66.7%, 44.4%, and 53.3% (4 TP, 2 FP, 5 FN). Financial guarantees had zero held-out true positives. On the 100-call sample, deterministic-only results were 10 PASS, 80 FAIL, and 10 NEEDS_REVIEW. Hybrid results were 2 PASS, 80 FAIL, and 18 NEEDS_REVIEW. All deterministic findings were identical. A median of three runs on Windows with Python 3.12.6 measured 33.4 ms deterministic-only and 178.7 ms hybrid, including ingestion, audit, and JSONL serialization to memory. The model was loaded before timing.

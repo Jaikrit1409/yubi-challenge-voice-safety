@@ -10,7 +10,7 @@ The synthetic generator produces versioned call transcripts and separate evaluat
 
 ## User Interface Design
 
-The CLI provides `smoke`, `generate-dataset`, `validate-transcripts`, and `audit-transcripts`. Audit emits JSONL findings and aggregate counts. Strict mode stops at the first invalid line. Tolerant mode reports rejected lines and continues.
+The CLI generates and validates transcripts, trains the optional semantic model locally, and streams audit results as JSONL. Strict mode stops at the first invalid line. Tolerant mode reports rejected lines and continues.
 
 ## System Architecture & Technical Approach
 
@@ -22,7 +22,7 @@ Version 1 requires unique IDs, aware timestamps, and a contiguous chronological 
 
 ## Empirical Benchmarks & Performance Metrics
 
-On the 100-call synthetic sample, all seven rules produced 110 true positives, zero false positives, and zero false negatives. Precision, recall, and F1 were 100% on these templates. Ten calls passed, 80 failed, and 10 required review. Bulk benchmarking and final timing verification are deferred.
+On the 100-call synthetic sample, all seven deterministic rules produced 110 true positives with zero false positives and false negatives. Optional semantic screening preserved those findings and moved eight passes to review. Across 18 held-out fictional statements, risk precision was 66.7%, recall 44.4%, and F1 53.3%. Bulk benchmarking and final timing verification are deferred.
 
 ## Trade-Off Analysis & Scalability Limits
 

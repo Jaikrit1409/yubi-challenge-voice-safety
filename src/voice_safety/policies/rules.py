@@ -37,6 +37,9 @@ class ReviewCode(StrEnum):
     UNCERTAIN_ASSERTION = "uncertain_assertion"
     MISSING_AGENT_TURN = "missing_agent_turn"
     TEXT_LIMIT = "text_limit"
+    SEMANTIC_RISK = "semantic_risk"
+    SEMANTIC_INCOMPLETE = "semantic_incomplete"
+    SEMANTIC_ERROR = "semantic_error"
 
 
 @dataclass(frozen=True, slots=True)
