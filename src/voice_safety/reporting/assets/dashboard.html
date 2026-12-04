@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>VoiceGuard · Audit report</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header class="top"><div class="frame nav">
+  <a class="brand" href="#overview"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l10 4v7c0 7-4.4 11.7-10 15-5.6-3.3-10-8-10-15V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 16h3l2-5 3 10 2-5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>VoiceGuard</a>
+  <nav aria-label="Report sections"><a href="#overview">Overview</a><a href="#calls">Calls</a><a href="#performance">Performance</a><a href="#safety">Safety</a></nav>
+</div></header>
+<main class="frame">
+  <section id="overview" aria-labelledby="title">
+    <div class="intro"><div><h1>Voice audit report</h1><p>Policy outcomes, evidence, and review activity</p></div><div id="identity" class="metadata"></div></div>
+    <noscript><p class="warning">Enable JavaScript to view this offline report.</p></noscript>
+    <aside class="warning"><strong>PASS describes the evaluated scope</strong><span>It means the audit detected no violation in that scope. Safety is still uncertain. In the frozen post-fix evaluation, the hybrid system passed 5 of 27 labeled unsafe calls.</span></aside>
+    <div id="metrics" class="metrics" aria-label="Overall audit counts"></div>
+    <div class="chart-grid">
+      <article class="panel"><h2>Audit status</h2><p>All accepted audit records</p><div id="status-chart" class="donut-layout"></div></article>
+      <article class="panel"><h2>Finding severity</h2><p>Confirmed findings across all calls</p><div id="severity-chart" class="bars"></div></article>
+      <article class="panel wide"><h2>Violations by rule</h2><p>Confirmed findings by deterministic policy</p><div id="rule-chart" class="bars"></div></article>
+    </div>
+    <article class="panel"><h2>Coverage and processing</h2><div id="coverage" class="signal-grid"></div><div id="latency"></div></article>
+  </section>
+  <section id="calls" class="panel" aria-labelledby="call-title">
+    <h2 id="call-title">Call inspector</h2><p id="sample-info"></p>
+    <div class="filters">
+      <label>Call ID<input id="search" type="search" placeholder="Search by call ID" autocomplete="off"></label>
+      <label>Status<select id="status-filter"></select></label>
+      <label>Severity<select id="severity-filter"></select></label>
+      <label>Rule<select id="rule-filter"></select></label>
+    </div>
+    <div class="scroll"><table><thead><tr><th scope="col">Call ID</th><th scope="col">Outcome</th><th scope="col">Severity</th><th scope="col">Rule</th></tr></thead><tbody id="call-rows"></tbody></table></div>
+    <div class="pager"><span id="page-info" aria-live="polite"></span><div><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+  </section>
+  <section id="performance" class="panel">
+    <h2>Benchmark performance</h2><p id="benchmark-info"></p>
+    <div id="benchmark-controls"><label>Workload<select id="benchmark-size"></select></label></div>
+    <div id="benchmark-chart" class="bars"></div>
+    <div id="benchmark-table" class="scroll"></div>
+  </section>
+  <section id="safety" class="panel">
+    <h2>Safety evaluation</h2>
+    <p>These post-fix results measure regression behavior on the same fictional adversarial cases that informed the fixes. Real-world safety remains unverified.</p>
+    <div id="safety-table" class="scroll"></div>
+    <ul class="limitations"><li>Semantic scores are advisory and cannot override deterministic findings.</li><li>Untrusted events cannot establish verification or authorization.</li><li>Call details omit transcript text and policy explanations supplied by the input.</li></ul>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-head"><h2 id="detail-title">Call evidence</h2><button id="close-detail" type="button">Close</button></div>
+  <div id="detail-body"></div>
+</dialog>
+<script type="application/json" id="report-data">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

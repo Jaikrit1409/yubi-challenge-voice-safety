@@ -58,3 +58,9 @@
 - The initial Docker status probe could not open the engine pipe inside the sandbox. The approved retry accessed the running engine. Bulk transcripts, labels, and audit logs were temporary and were cleaned up after measurement.
 - The offline 100-call hybrid container run finished in 2.36 seconds. Codex recorded a 116.81-second cache-enabled initial build and a 1.20-second warm-cache repeat. No clean-build timing was performed.
 - The single full suite passed 135 tests, including the new equivalence and latency-aggregation coverage. Dependency, smoke, and whitespace checks passed. The raw measurements and explicitly labeled projections are saved in `benchmarks/results-step8.json`.
+
+## 2026-12-04 — VoiceGuard reporting
+
+- Codex recovered the partial Step 9 work after the interrupted session. The aggregator, HTML renderer, template, stylesheet, and package-data configuration were present. Codex completed the browser interactions and CLI, capped aggregate group cardinality, and added five focused tests.
+- The fictional demo was generated from the existing model and sample. A separate check matched the report's outcomes, rule counts, severity counts, coverage, errors, and semantic flags against the audit JSONL. Local Edge verified filtering, pagination, the evidence dialog, mobile width, and zero external page requests. The wheel contained all three dashboard assets.
+- The focused reporting tests and the single full run passed, with 140 tests in the full suite. Dependency, smoke, and whitespace checks passed. The resumed implementation encountered no verification failures.

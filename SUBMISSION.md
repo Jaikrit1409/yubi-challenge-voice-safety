@@ -10,7 +10,7 @@ The synthetic generator produces versioned call transcripts and separate evaluat
 
 ## User Interface Design
 
-The CLI generates and validates transcripts, trains the optional semantic model locally, and streams audit results as JSONL. Strict mode stops at the first invalid line. Tolerant mode reports rejected lines and continues.
+The CLI generates and validates transcripts, trains an optional local model, and streams JSONL findings. VoiceGuard exports a standalone offline dashboard with audit-wide charts, bounded call search, evidence positions, and benchmark and safety results. Transcript text stays outside the export.
 
 ## System Architecture & Technical Approach
 

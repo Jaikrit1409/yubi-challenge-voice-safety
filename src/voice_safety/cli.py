@@ -27,6 +27,8 @@ from voice_safety.pipeline.concurrent import (
 )
 from voice_safety.policies.config import PolicyConfigError, load_policy
 from voice_safety.policies.rules import EventTrust
+from voice_safety.reporting.aggregate import DEFAULT_DETAILS, MAX_DETAILS
+from voice_safety.reporting.render import SummaryError, generate_report
 from voice_safety.semantic.artifact import read_artifact
 from voice_safety.semantic.types import DEFAULT_THRESHOLD
 from voice_safety.synthetic import Scenario, write_dataset
@@ -171,6 +173,25 @@ def _audit(args: argparse.Namespace) -> int:
     return 4 if require_semantic and not model_available else summary.exit_code
 
 
+def _report(args: argparse.Namespace) -> int:
+    if not 0 <= args.max_details <= MAX_DETAILS:
+        emit_error(sys.stderr, "invalid_report_detail_limit")
+        return 2
+    try:
+        summary = generate_report(
+            args.input, args.output, max_details=args.max_details,
+            benchmark=args.benchmark, safety=args.safety_summary,
+        )
+    except SummaryError as exc:
+        emit_error(sys.stderr, str(exc))
+        return 2
+    except OSError:
+        emit_error(sys.stderr, "report_io_error")
+        return 3
+    print(json.dumps(summary))
+    return 1 if summary["malformed_rows"] else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="AI voice agent safety validation")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -238,5 +259,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         help=f"Send a call to review at or above this semantic risk score, default {DEFAULT_THRESHOLD}",
     )
     audit.set_defaults(handler=_audit)
+
+    report = commands.add_parser("generate-report", help="Create a standalone offline audit dashboard")
+    report.add_argument("input", type=Path, help="Audit JSONL file")
+    report.add_argument("--output", type=Path, required=True, help="New HTML file")
+    report.add_argument("--benchmark", type=Path, help="Optional scale benchmark JSON")
+    report.add_argument("--safety-summary", type=Path, help="Optional post-fix adversarial evaluation JSON")
+    report.add_argument("--max-details", type=int, default=DEFAULT_DETAILS,
+                        help=f"Embed the first 0–{MAX_DETAILS} valid call details, default {DEFAULT_DETAILS}")
+    report.set_defaults(handler=_report)
     args = parser.parse_args(argv)
     return args.handler(args)

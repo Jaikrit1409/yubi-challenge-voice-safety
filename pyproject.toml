@@ -25,6 +25,9 @@ voice-safety = "voice_safety.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"voice_safety.reporting" = ["assets/*.html", "assets/*.css", "assets/*.js"]
+
 [tool.pytest.ini_options]
 minversion = "8.4"
 testpaths = ["tests"]

@@ -76,6 +76,17 @@ The evaluator checks the freeze manifest, audits the 51 fictional calls in their
 
 Use an existing trained model and a new output path. The runner generates temporary fictional datasets of 100, 1,000, 10,000, and 100,000 calls. It screens worker and batch options on smaller datasets, then compares sequential execution with the best screened process configuration in each mode at 100,000 calls. It verifies every output in input order and removes the bulk files. See the [benchmark method and results](docs/architecture.md#full-scale-performance).
 
+## VoiceGuard offline dashboard
+
+Use the fictional 100-call hybrid audit from the earlier audit command and the JSON from the adversarial evaluator.
+
+```powershell
+.\.venv\Scripts\python.exe -m voice_safety generate-report reports/hybrid-audit.jsonl --output reports/voiceguard.html --benchmark benchmarks/results-step8.json --safety-summary reports/adversarial-evaluation.json --max-details 100
+Invoke-Item reports/voiceguard.html
+```
+
+The report opens directly from disk. Both summary flags are optional. The output path must be new. All valid audit rows contribute to charts, and search and filters cover the first embedded calls in input order. Use `--max-details 0` for an aggregate-only report or select up to 500 calls. `generate-report` returns 1 when malformed rows were skipped and writes their count into the report. Use fictional input for demonstrations.
+
 ## Run in Docker
 
 ```powershell

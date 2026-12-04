@@ -192,3 +192,13 @@ Sizing a Python set and its UUID and integer objects gave about 14.3 MiB at 100,
 Docker Engine 29.1.3 built the current image in 116.81 seconds with caching enabled and some layers reused. A repeat warm-cache build took 1.20 seconds. No clean build was timed. With `--network none` and an existing model mounted read-only, the sequential hybrid sample finished in **2.36 seconds including container startup**, within the 180-second limit. It processed all 100 calls with 2 PASS, 80 FAIL, 18 NEEDS_REVIEW, and zero processing errors. Docker smoke passed.
 
 The [benchmark JSON](../benchmarks/results-step8.json) contains details for each configuration, initialization timings, CPU accounting, the thread-cap probe, and the projection inputs.
+
+## Offline audit reporting
+
+VoiceGuard streams existing audit JSONL one row at a time and counts audit outcomes, severity, rules, semantic review reasons, evaluator and worker errors, and partial coverage. The inspector embeds the first 100 valid calls by default, configurable from 0 to 500, and limits each detailed evidence collection to 40 entries. Reads cap individual rows at 8 MiB. Rule, policy, and model counters group additional distinct keys after 512. The dashboard counts audit rows and relies on the source audit for deduplication. Invalid rows are counted separately. Audit input rejects that were logged only to stderr are outside this report.
+
+Audit records may supply `processing_duration_ms`. Reports show the sample count, min, mean, max and approximate percentile upper bounds from a bounded logarithmic histogram. The existing sample has no per-call timing field. Measured benchmark latencies appear in their own section, and the optional benchmark and safety JSON files supply historical comparisons.
+
+The standalone document packages CSS, native SVG charts, filtered and paginated call details, and a keyboard-accessible evidence dialog. A hash-based content security policy permits its own script. Data is script-safe JSON rendered through text nodes. Raw transcripts, arbitrary provenance descriptions, and free-text metadata stay outside the export. Call IDs remain visible in the embedded details, so sharing a report requires the same care as sharing those identifiers.
+
+The fictional hybrid sample contained 100 calls, with 2 PASS, 80 FAIL, 18 NEEDS_REVIEW, 110 confirmed findings, and 76 calls with semantic review flags. The safety panel cites the frozen post-fix regression result, including five unsafe hybrid passes out of 27. Real-world performance remains unverified. A local browser screenshot was saved to `reports/voiceguard.png`.
